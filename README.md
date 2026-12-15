@@ -1,13 +1,13 @@
 <div align="center">
 
-# 🐾 DawgHouseLab: Home Lab Stack
+# Home Lab Stack
 
 **A complete, self-hosted home server you can copy:** media streaming and automation, a personal cloud,
 real HTTPS for every app, private remote access, and monitoring that pings your phone when something breaks.
 
-[![Validate](https://github.com/daveydlafo/homelab-stack/actions/workflows/validate.yml/badge.svg)](https://github.com/daveydlafo/homelab-stack/actions/workflows/validate.yml)
+[![Validate](https://github.com/DawgHouseLab/homelab-stack/actions/workflows/validate.yml/badge.svg)](https://github.com/DawgHouseLab/homelab-stack/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/daveydlafo/homelab-stack)](https://github.com/daveydlafo/homelab-stack/commits/main)
+[![Last commit](https://img.shields.io/github/last-commit/DawgHouseLab/homelab-stack)](https://github.com/DawgHouseLab/homelab-stack/commits/main)
 ![Docker Compose](https://img.shields.io/badge/Docker_Compose-2496ED?logo=docker&logoColor=white)
 ![TrueNAS](https://img.shields.io/badge/TrueNAS_SCALE-0095D5?logo=truenas&logoColor=white)
 ![Tailscale](https://img.shields.io/badge/Tailscale-242424?logo=tailscale&logoColor=white)
