@@ -97,6 +97,10 @@ paste the compose file, paste your filled-in `.env`, then click **Deploy**.
 | 9090 | Prometheus | 8989 | Sonarr |
 | 9100 | node-exporter (host) | 9696 | Prowlarr |
 
+## Roadmap
+
+Next up is **v1.1**: a backup Pi-hole with automatic sync, HTTPS on every name, Grafana alert rules as code, an optional config-backup stack and a quick-start checklist. Follow along on the [v1.1 milestone](https://github.com/DawgHouseLab/homelab-stack/milestone/1) or the [open issues](https://github.com/DawgHouseLab/homelab-stack/issues). Ideas and suggestions are welcome.
+
 ## Disclaimer
 
 This is a personal project shared as-is. Use the media tools only for content you have the
