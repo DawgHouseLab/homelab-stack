@@ -1,0 +1,46 @@
+# Runs on every push: checks that every stack is valid Docker Compose,
+# that all YAML/JSON configs parse, and that no passwords or keys were committed.
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  compose:
+    name: Compose files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate every stack
+        run: |
+          for d in stacks/*/; do
+            echo "::group::${d}"
+            cp "${d}.env.example" "${d}.env"
+            docker compose --project-directory "$d" -f "${d}compose.yaml" config --quiet
+            echo "OK: ${d}"
+            echo "::endgroup::"
+          done
+      - name: Parse YAML and JSON configs
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys, yaml
+          bad = 0
+          for f in glob.glob("**/*.y*ml", recursive=True) + glob.glob(".github/**/*.y*ml", recursive=True):
+              try: yaml.safe_load(open(f))
+              except Exception as e: print(f"::error file={f}::{e}"); bad += 1
+          for f in glob.glob("**/*.json", recursive=True):
+              try: json.load(open(f))
+              except Exception as e: print(f"::error file={f}::{e}"); bad += 1
+          sys.exit(1 if bad else 0)
+          PY
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gitleaks (whole history)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --redact -v
