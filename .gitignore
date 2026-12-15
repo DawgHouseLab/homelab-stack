@@ -1,0 +1,12 @@
+# Never commit real secrets
+.env
+*.env
+!.env.example
+*.bak*
+*.key
+*.pem
+
+# App data (lives on the NAS, not in Git)
+data/
+appdata/
+.DS_Store
