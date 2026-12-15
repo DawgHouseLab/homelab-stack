@@ -45,6 +45,19 @@ Alerting → Contact points → **Webhook** to `http://NAS_IP:8093/your-topic?te
 | UniFi stats missing | `up{job="unifi"} < 1` (No data → Alerting) | 10m |
 | High memory | RAM query from the dashboard `> 90` | 15m |
 
+## Home energy (optional, needs a Sense monitor)
+
+If you have a [Sense](https://sense.com) energy monitor on your breaker panel, the `energy` stack pulls its data into Prometheus.
+
+1. Create the `energy` stack in Dockge from [`stacks/energy`](../stacks/energy). Put your Sense login in its `.env`, and set the three `PRICE_*` values to the all-in price per kWh from your power bill.
+2. Prometheus already has a `sense` job in [`prometheus.yml`](../stacks/monitoring/prometheus.yml). Change the IP to your NAS.
+3. Open the **Home Energy** dashboard in Grafana. It shows what you're using now, which rate period you're in, kWh by day/month/year, a per-device graph, and estimated cost broken out by time-of-use period.
+
+Notes:
+- Sense has no official API. The stack uses the community `sense_energy` library (the same one Home Assistant uses), so a Sense app change could break it. The dashboard's **Sense link** tile turns red if that happens.
+- The cost panels only count from when the exporter started, and they're an estimate. Fixed monthly charges and sales tax aren't included.
+- The time-of-use schedule defaults to Georgia Power's Overnight Advantage plan. Change the `TOU_*` variables for your utility.
+
 ## Uptime Kuma
 
 Grafana knows whether a container is *running*; Uptime Kuma checks whether the page actually

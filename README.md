@@ -36,6 +36,7 @@ It also works on any Linux box with Docker.
 | [`monitoring`](stacks/monitoring) | Prometheus, Grafana, node-exporter, cAdvisor, Pi-hole exporter, Unpoller, Uptime Kuma | Graphs for the NAS, containers, DNS and UniFi network; alerts when something breaks |
 | [`alerts`](stacks/alerts) | ntfy | Your own push notifications; every alert in the lab ends up on your phone |
 | [`tools`](stacks/tools) | What's Up Docker | Daily update check, auto-updates, one summary notification |
+| [`energy`](stacks/energy) *(optional)* | Sense exporter | Whole-home power from a Sense monitor, with time-of-use cost tracking in Grafana |
 
 Plus [`scripts/smart-check.sh`](scripts/smart-check.sh), a daily drive-health check that only pings you when a disk looks wrong.
 
@@ -96,6 +97,7 @@ paste the compose file, paste your filled-in `.env`, then click **Deploy**.
 | 3004 | Uptime Kuma | 8096 | Jellyfin |
 | 9090 | Prometheus | 8989 | Sonarr |
 | 9100 | node-exporter (host) | 9696 | Prowlarr |
+| 9550 | Sense exporter (optional) | | |
 
 ## Roadmap
 
