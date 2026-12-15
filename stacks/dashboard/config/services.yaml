@@ -186,6 +186,38 @@
         description: Home Lab dashboard
         server: nas
         container: grafana
+    - Home Energy: # optional: the energy stack (Sense monitor)
+        icon: mdi-lightning-bolt
+        href: https://grafana.{{HOMEPAGE_VAR_DOMAIN}}/d/home-energy/home-energy
+        description: Sense power and cost
+        server: nas
+        container: sense-exporter
+        widget:
+          type: prometheusmetric
+          url: http://{{HOMEPAGE_VAR_NAS_IP}}:9090
+          refreshInterval: 60000
+          metrics:
+            - label: Now
+              query: sense_watts
+              format:
+                type: number
+                suffix: " W"
+                options:
+                  maximumFractionDigits: 0
+            - label: Today
+              query: sense_usage_kwh{period="day"}
+              format:
+                type: number
+                suffix: " kWh"
+                options:
+                  maximumFractionDigits: 1
+            - label: Rate
+              query: sense_price_per_kwh * 100
+              format:
+                type: number
+                suffix: "¢/kWh"
+                options:
+                  maximumFractionDigits: 1
 
 - Behind the scenes:
     - Prometheus:
