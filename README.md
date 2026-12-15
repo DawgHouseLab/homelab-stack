@@ -1,14 +1,29 @@
-# Home Lab Stack
+<div align="center">
 
-A complete, self-hosted home server: media streaming and automation, a personal cloud,
-real HTTPS for every app, private remote access, monitoring with phone alerts, and
-automatic updates. All of it runs as Docker Compose stacks managed in [Dockge](https://github.com/louislam/dockge).
+# 🐾 DawgHouseLab: Home Lab Stack
 
-It's built and running on a **UGREEN DXP4800 Pro with TrueNAS SCALE** and a **Raspberry Pi**
-(Pi-hole + Homebridge), but works on any Linux box with Docker. Every file is commented,
-so you can follow what each part does and why.
+**A complete, self-hosted home server you can copy:** media streaming and automation, a personal cloud,
+real HTTPS for every app, private remote access, and monitoring that pings your phone when something breaks.
 
-> Fork it, change the IPs and domain in each `.env`, and you have the same setup.
+[![Validate](https://github.com/daveydlafo/homelab-stack/actions/workflows/validate.yml/badge.svg)](https://github.com/daveydlafo/homelab-stack/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/daveydlafo/homelab-stack)](https://github.com/daveydlafo/homelab-stack/commits/main)
+![Docker Compose](https://img.shields.io/badge/Docker_Compose-2496ED?logo=docker&logoColor=white)
+![TrueNAS](https://img.shields.io/badge/TrueNAS_SCALE-0095D5?logo=truenas&logoColor=white)
+![Tailscale](https://img.shields.io/badge/Tailscale-242424?logo=tailscale&logoColor=white)
+
+<img src="docs/images/homepage.jpg" alt="Homepage dashboard showing every app with live stats" width="900">
+
+</div>
+
+## Why this exists
+
+I built this lab on a **UGREEN DXP4800 Pro running TrueNAS SCALE** plus a **Raspberry Pi** (Pi-hole + Homebridge),
+and wrote everything down so friends could build their own. Every stack is plain Docker Compose,
+managed in [Dockge](https://github.com/louislam/dockge), and every file is commented so you can see what each piece does and why.
+It also works on any Linux box with Docker.
+
+> Fork it, fill in each stack's `.env`, and you have the same setup.
 
 ## What's inside
 
@@ -48,6 +63,12 @@ Key ideas:
 - **The same names work everywhere.** At home, Pi-hole answers `*.yourdomain.com` with the NAS's address. Away, Tailscale sends your DNS to Pi-hole over the tunnel. Your phone only turns Tailscale on when it leaves home Wi-Fi.
 - **Only the torrent client uses the VPN.** qBittorrent lives inside Gluetun's network, so it physically can't reach the internet if the VPN drops.
 - **You hear about problems, not noise.** Grafana alerts on real problems (container down, pool filling up, Pi offline, drives), Uptime Kuma catches "running but broken" and certificate expiry, and WUD sends one update summary a day.
+
+## Screenshots
+
+| Grafana: NAS, containers, DNS and network | Uptime Kuma: every app checked every minute |
+|---|---|
+| <img src="docs/images/grafana.jpg" alt="Grafana Home Lab dashboard"> | <img src="docs/images/uptime-kuma.jpg" alt="Uptime Kuma monitors"> |
 
 ## Getting started
 
