@@ -1,0 +1,124 @@
+# Monitoring
+#   Prometheus collects numbers -> Grafana graphs them and sends alerts (to ntfy)
+#   node-exporter = NAS stats, cAdvisor = per-container stats, pihole-exporter = DNS stats,
+#   Unpoller = UniFi network stats, Uptime Kuma = "does each web page actually load?" + cert expiry
+#
+# Files next to this compose.yaml (relative paths): prometheus.yml and grafana/
+
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    user: "0"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+    ports:
+      - 9090:9090 # LAN only; lets Homepage read Pi stats
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ${APPDATA}/monitoring/prometheus:/prometheus
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    pid: host
+    network_mode: host # sees the NAS's real network port
+    command:
+      - --path.rootfs=/host
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker|mnt/.ix-apps/docker)($|/)
+    volumes:
+      - /:/host:ro,rslave
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    privileged: true
+    command:
+      # keep cAdvisor light: every 30s, containers only, basic stats
+      - --housekeeping_interval=30s
+      - --docker_only=true
+      - --store_container_labels=false
+      - --disable_metrics=percpu,sched,tcp,udp,disk,diskIO,hugetlb,referenced_memory,cpu_topology,resctrl,process,advtcp,cpuset,memory_numa
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /mnt/.ix-apps/docker:/var/lib/docker:ro # TrueNAS SCALE's Docker folder; /var/lib/docker elsewhere
+      - /dev/disk:/dev/disk:ro
+    restart: unless-stopped
+
+  pihole-exporter:
+    image: ekofr/pihole-exporter:latest
+    container_name: pihole-exporter
+    environment:
+      - PIHOLE_HOSTNAME=${PIHOLE_IP}
+      - PIHOLE_PORT=80
+      - PIHOLE_PASSWORD=${PIHOLE_PASSWORD} # Pi-hole v6: an app password
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    user: "0"
+    ports:
+      - 3000:3000
+    environment:
+      - TZ=${TZ}
+      - GF_SERVER_ROOT_URL=https://grafana.${DOMAIN}
+      - GF_AUTH_ANONYMOUS_ENABLED=true # view-only without login (handy for a wall screen)
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_AUTH_ANONYMOUS_HIDE_VERSION=true
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_ANALYTICS_FEEDBACK_LINKS_ENABLED=false
+      - GF_NEWS_NEWS_FEED_ENABLED=false
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ${APPDATA}/monitoring/grafana:/var/lib/grafana
+    depends_on:
+      - prometheus
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  unpoller:
+    image: ghcr.io/unpoller/unpoller:latest
+    container_name: unpoller
+    environment:
+      - TZ=${TZ}
+      - UP_UNIFI_DEFAULT_URL=https://${UNIFI_IP}
+      - UP_UNIFI_DEFAULT_USER=${UNIFI_USER} # a local, view-only UniFi user
+      - UP_UNIFI_DEFAULT_PASS=${UNIFI_PASS}
+      - UP_UNIFI_DEFAULT_VERIFY_SSL=false
+      - UP_UNIFI_DEFAULT_SAVE_SITES=true
+      - UP_UNIFI_DEFAULT_SAVE_DPI=false
+      - UP_INFLUXDB_DISABLE=true
+      - UP_PROMETHEUS_HTTP_LISTEN=0.0.0.0:9130
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    environment:
+      - TZ=${TZ}
+    ports:
+      - 3004:3001
+    volumes:
+      - ${APPDATA}/uptime-kuma:/app/data
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped

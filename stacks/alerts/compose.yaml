@@ -1,0 +1,26 @@
+# ntfy: your own push-notification server. Every alert in this setup lands here,
+# and the ntfy phone app shows them as normal notifications.
+#
+# IMPORTANT (iPhone): NTFY_BASE_URL must be exactly the address your phone subscribes with.
+# iOS push goes through ntfy.sh as a relay, matched on that address; if they differ,
+# messages still arrive in the app but never pop up.
+
+services:
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    container_name: ntfy
+    command: serve
+    environment:
+      - TZ=${TZ}
+      - NTFY_BASE_URL=https://ntfy.${DOMAIN}
+      - NTFY_UPSTREAM_BASE_URL=https://ntfy.sh # needed for instant iPhone push
+      - NTFY_CACHE_FILE=/var/cache/ntfy/cache.db
+      - NTFY_CACHE_DURATION=72h
+      - NTFY_BEHIND_PROXY=true
+    ports:
+      - 8093:80
+    volumes:
+      - ${APPDATA}/ntfy/cache:/var/cache/ntfy
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped

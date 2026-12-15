@@ -1,0 +1,32 @@
+# Homepage: one page showing every app, its status, and live stats
+# Copy the files in ./config into ${APPDATA}/homepage before the first start.
+# API keys come from .env and are used in services.yaml as {{HOMEPAGE_VAR_...}}.
+
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    ports:
+      - 3003:3000
+    environment:
+      - TZ=${TZ}
+      # Every address you open Homepage from must be listed here, or you get "Host validation failed"
+      - HOMEPAGE_ALLOWED_HOSTS=${NAS_IP}:3003,home.${DOMAIN}
+      - HOMEPAGE_VAR_DOMAIN=${DOMAIN}
+      - HOMEPAGE_VAR_NAS_IP=${NAS_IP}
+      - HOMEPAGE_VAR_PI_IP=${PI_IP}
+      - HOMEPAGE_VAR_RADARR_KEY=${RADARR_KEY}
+      - HOMEPAGE_VAR_SONARR_KEY=${SONARR_KEY}
+      - HOMEPAGE_VAR_PROWLARR_KEY=${PROWLARR_KEY}
+      - HOMEPAGE_VAR_SEERR_KEY=${SEERR_KEY}
+      - HOMEPAGE_VAR_JELLYFIN_KEY=${JELLYFIN_KEY}
+      - HOMEPAGE_VAR_JELLYSTAT_KEY=${JELLYSTAT_KEY}
+      - HOMEPAGE_VAR_TRUENAS_KEY=${TRUENAS_KEY}
+      - HOMEPAGE_VAR_PIHOLE_KEY=${PIHOLE_KEY}
+      - HOMEPAGE_VAR_HOMEBRIDGE_USER=${HOMEBRIDGE_USER}
+      - HOMEPAGE_VAR_HOMEBRIDGE_PASS=${HOMEBRIDGE_PASS}
+    volumes:
+      - ${APPDATA}/homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro # container status dots
+      - /mnt/tank:/mnt/tank:ro # pool free-space widget
+    restart: unless-stopped

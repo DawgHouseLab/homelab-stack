@@ -1,0 +1,26 @@
+title: Home Lab
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+fullWidth: true # use the whole screen so everything fits on one page
+
+# Group order and shape. Groups not listed here show up after these.
+layout:
+  Media:
+    style: row
+    columns: 3
+  Downloads:
+    style: row
+    columns: 4
+  System:
+    style: row
+    columns: 6
+  Cloud:
+    style: column
+  Network:
+    style: column
+  Monitoring:
+    style: column
+  Behind the scenes:
+    initiallyCollapsed: true # click the heading to expand

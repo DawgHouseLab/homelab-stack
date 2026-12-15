@@ -1,0 +1,44 @@
+# Network stack: remote access (Tailscale) + reverse proxy with real HTTPS (Nginx Proxy Manager)
+#
+# Tailscale: lets your own devices reach home from anywhere. Nothing is opened to the internet.
+# NPM: gives every app a name like https://jellyfin.example.com with a free Let's Encrypt cert.
+#      See docs/02-dns-and-https.md for the wildcard certificate + Pi-hole setup.
+
+services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: tailscale
+    hostname: nas # the name this machine shows in your Tailscale admin page
+    network_mode: host # needed to share your home network (subnet routing)
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY} # only needed for the very first start; remove afterwards
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=false
+      - TS_ROUTES=${LAN_SUBNET} # lets your phone reach everything at home, not just the NAS
+      - TS_ACCEPT_DNS=false # keep the NAS on your own DNS (Pi-hole) for its own lookups
+    volumes:
+      - ${APPDATA}/tailscale:/var/lib/tailscale
+    labels:
+      - wud.watch.digest=true # let WUD see updates to this :latest image
+    restart: unless-stopped
+
+  npm:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: npm
+    ports:
+      - 80:80
+      - 443:443
+      - 81:81 # admin page
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${APPDATA}/npm/data:/data
+      - ${APPDATA}/npm/letsencrypt:/etc/letsencrypt
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped

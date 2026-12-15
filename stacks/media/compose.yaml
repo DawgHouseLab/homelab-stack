@@ -1,0 +1,179 @@
+# Media stack
+#   Request (Seerr) -> search (Prowlarr) -> manage (Radarr/Sonarr)
+#   -> download over VPN (qBittorrent inside Gluetun) -> watch (Jellyfin) -> stats (Jellystat)
+#
+# Only qBittorrent goes through the VPN. It shares Gluetun's network, so if the VPN
+# drops, qBittorrent has no internet at all (built-in kill switch).
+# Prowlarr can send indexer searches through the VPN too, using Gluetun's proxy (gluetun:8888)
+# with a "vpn" tag - see docs/04-media.md. Everything else talks to the internet directly.
+#
+# Folder layout (one "data" tree so finished downloads move instantly with hardlinks):
+#   ${DATA}/torrents/{movies,tv}   ${DATA}/media/{movies,tv}
+
+services:
+  # ---------- Media server ----------
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - DOCKER_MODS=linuxserver/mods:jellyfin-opencl-intel # OpenCL for HDR tone mapping (Intel)
+    devices:
+      - /dev/dri:/dev/dri # Intel Quick Sync hardware transcoding
+    ports:
+      - 8096:8096
+    volumes:
+      - ${APPDATA}/jellyfin:/config
+      - ${DATA}/media:/data/media
+    restart: unless-stopped
+
+  # ---------- Indexers: search sources for Radarr and Sonarr ----------
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    ports:
+      - 9696:9696
+    volumes:
+      - ${APPDATA}/prowlarr:/config
+    restart: unless-stopped
+
+  # ---------- Movies ----------
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    ports:
+      - 7878:7878
+    volumes:
+      - ${APPDATA}/radarr:/config
+      - ${DATA}:/data # whole tree, so finished downloads move instantly
+    restart: unless-stopped
+
+  # ---------- TV ----------
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    ports:
+      - 8989:8989
+    volumes:
+      - ${APPDATA}/sonarr:/config
+      - ${DATA}:/data
+    restart: unless-stopped
+
+  # ---------- Request page (log in with your Jellyfin account) ----------
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    init: true
+    environment:
+      - TZ=${TZ}
+    ports:
+      - 5055:5055
+    volumes:
+      - ${APPDATA}/seerr:/app/config # must be owned by 1000:1000
+    restart: unless-stopped
+
+  # ---------- Jellyfin viewing stats ----------
+  jellystat-db:
+    image: postgres:16-alpine
+    container_name: jellystat-db
+    environment:
+      - POSTGRES_USER=jellystat
+      - POSTGRES_PASSWORD=${JELLYSTAT_DB_PASSWORD}
+    volumes:
+      - ${APPDATA}/jellystat/db:/var/lib/postgresql/data
+    labels:
+      - wud.tag.include=^16-alpine$ # never jump database major versions on its own
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  jellystat:
+    image: cyfershepard/jellystat:latest
+    container_name: jellystat
+    depends_on:
+      - jellystat-db
+    environment:
+      - POSTGRES_USER=jellystat
+      - POSTGRES_PASSWORD=${JELLYSTAT_DB_PASSWORD}
+      - POSTGRES_IP=jellystat-db
+      - POSTGRES_PORT=5432
+      - JWT_SECRET=${JELLYSTAT_JWT_SECRET}
+      - TZ=${TZ}
+    ports:
+      - 3001:3000 # 3000 is used by Grafana
+    volumes:
+      - ${APPDATA}/jellystat/backup:/app/backend/backup-data
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  # ---------- VPN tunnel (Mullvad over WireGuard; any Gluetun provider works) ----------
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    container_name: gluetun
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - VPN_SERVICE_PROVIDER=mullvad
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY}
+      - WIREGUARD_ADDRESSES=${WIREGUARD_ADDRESSES}
+      - SERVER_CITIES=${SERVER_CITIES}
+      - FIREWALL_OUTBOUND_SUBNETS=${LAN_SUBNET} # lets your home network reach qBittorrent's page
+      - HTTPPROXY=on # lets Prowlarr send indexer searches through the VPN (gluetun:8888)
+      - TZ=${TZ}
+    ports:
+      - 8080:8080 # qBittorrent web page (published here because it shares Gluetun's network)
+    volumes:
+      - ${APPDATA}/gluetun:/gluetun
+    labels:
+      - wud.watch.digest=true
+      # Notify only - update from Dockge so qBittorrent gets recreated with it
+      - wud.trigger.include=ntfy.phone
+    restart: unless-stopped
+
+  # ---------- Torrent client: only ever uses Gluetun's connection ----------
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+        restart: true # recreate qBittorrent whenever Gluetun is recreated
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - WEBUI_PORT=8080
+    volumes:
+      - ${APPDATA}/qbittorrent:/config
+      - ${DATA}/torrents:/data/torrents
+    restart: unless-stopped
+    # In qBittorrent: Settings > Advanced > Network interface = tun0 (belt and braces)
+
+  # ---------- Quality profiles synced from TRaSH Guides ----------
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr:latest
+    container_name: recyclarr
+    user: ${PUID}:${PGID}
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${APPDATA}/recyclarr:/config
+    restart: unless-stopped

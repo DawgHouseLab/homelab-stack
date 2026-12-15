@@ -1,0 +1,20 @@
+# Top bar: NAS health + pool free space + clock
+- resources:
+    label: NAS
+    cpu: true
+    memory: true
+    cputemp: true
+    tempmin: 0
+    tempmax: 100
+    units: imperial
+    uptime: true
+
+- resources:
+    label: Pool (tank)
+    disk: /mnt/tank
+
+- datetime:
+    text_size: md
+    format:
+      dateStyle: medium
+      timeStyle: short

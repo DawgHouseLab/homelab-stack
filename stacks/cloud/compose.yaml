@@ -1,0 +1,48 @@
+# Nextcloud: a self-hosted Dropbox (files, phone photo upload, calendar, contacts)
+# Reached at https://cloud.example.com through Nginx Proxy Manager.
+# After first setup, see docs/03-nextcloud.md for trusted domains, the proxy settings,
+# and showing an existing folder (like a "files" share) inside Nextcloud.
+
+services:
+  nextcloud:
+    image: lscr.io/linuxserver/nextcloud:latest
+    container_name: nextcloud
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    ports:
+      - 8086:80
+    volumes:
+      - ${APPDATA}/nextcloud/config:/config
+      - ${APPDATA}/nextcloud/data:/data
+      - ${FILES}:/files # an existing folder, shown inside Nextcloud as External Storage
+    depends_on:
+      - nextcloud-db
+      - nextcloud-redis
+    restart: unless-stopped
+
+  nextcloud-db:
+    image: mariadb:11
+    container_name: nextcloud-db
+    environment:
+      - MARIADB_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+      - MARIADB_DATABASE=nextcloud
+      - MARIADB_USER=nextcloud
+      - MARIADB_PASSWORD=${DB_PASSWORD}
+      - TZ=${TZ}
+    command: --transaction-isolation=READ-COMMITTED --log-bin=binlog --binlog-format=ROW
+    volumes:
+      - ${APPDATA}/nextcloud/db:/var/lib/mysql
+    labels:
+      - wud.tag.include=^11$ # stay on MariaDB 11
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  nextcloud-redis:
+    image: redis:7-alpine
+    container_name: nextcloud-redis
+    labels:
+      - wud.tag.include=^7-alpine$
+      - wud.watch.digest=true
+    restart: unless-stopped

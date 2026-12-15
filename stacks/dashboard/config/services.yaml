@@ -1,0 +1,230 @@
+# Homepage cards. {{HOMEPAGE_VAR_...}} values come from the stack's .env.
+# "server: nas" + "container:" gives each card a live status dot (see docker.yaml).
+
+- Media:
+    - Jellyfin:
+        icon: jellyfin.png
+        href: https://jellyfin.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Watch
+        server: nas
+        container: jellyfin
+        widget:
+          type: jellyfin
+          url: http://{{HOMEPAGE_VAR_NAS_IP}}:8096
+          key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+          enableBlocks: true
+          enableNowPlaying: true
+    - Seerr:
+        icon: jellyseerr.png
+        href: https://seerr.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Request movies and shows
+        server: nas
+        container: seerr
+        widget:
+          type: jellyseerr
+          url: http://{{HOMEPAGE_VAR_NAS_IP}}:5055
+          key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
+    - Jellystat:
+        icon: jellystat.png
+        href: https://jellystat.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Viewing stats
+        server: nas
+        container: jellystat
+        widget:
+          type: jellystat
+          url: http://{{HOMEPAGE_VAR_NAS_IP}}:3001
+          key: "{{HOMEPAGE_VAR_JELLYSTAT_KEY}}"
+
+- Downloads:
+    - Radarr:
+        icon: radarr.png
+        href: https://radarr.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Movies
+        server: nas
+        container: radarr
+        widget:
+          type: radarr
+          url: http://{{HOMEPAGE_VAR_NAS_IP}}:7878
+          key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+    - Sonarr:
+        icon: sonarr.png
+        href: https://sonarr.{{HOMEPAGE_VAR_DOMAIN}}
+        description: TV
+        server: nas
+        container: sonarr
+        widget:
+          type: sonarr
+          url: http://{{HOMEPAGE_VAR_NAS_IP}}:8989
+          key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+    - Prowlarr:
+        icon: prowlarr.png
+        href: https://prowlarr.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Indexers
+        server: nas
+        container: prowlarr
+        widget:
+          type: prowlarr
+          url: http://{{HOMEPAGE_VAR_NAS_IP}}:9696
+          key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
+    - qBittorrent:
+        icon: qbittorrent.png
+        href: https://qbit.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Downloads (VPN only)
+        server: nas
+        container: qbittorrent
+
+- System:
+    - TrueNAS:
+        icon: truenas.png
+        href: https://truenas.{{HOMEPAGE_VAR_DOMAIN}}
+        description: NAS
+        widget:
+          type: truenas
+          url: https://{{HOMEPAGE_VAR_NAS_IP}}
+          key: "{{HOMEPAGE_VAR_TRUENAS_KEY}}"
+    - Dockge:
+        icon: dockge.png
+        href: https://dockge.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Containers
+        server: nas
+        container: dockge
+    - WUD:
+        icon: whats-up-docker.png
+        href: https://wud.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Container updates
+        server: nas
+        container: wud
+    - Pi-hole:
+        icon: pi-hole.png
+        href: https://pihole.{{HOMEPAGE_VAR_DOMAIN}}/admin
+        description: DNS and ad blocking
+        widget:
+          type: pihole
+          url: http://{{HOMEPAGE_VAR_PI_IP}}
+          version: 6
+          key: "{{HOMEPAGE_VAR_PIHOLE_KEY}}"
+    - Raspberry Pi:
+        icon: raspberry-pi.png
+        description: Runs Pi-hole + Homebridge
+        siteMonitor: http://{{HOMEPAGE_VAR_PI_IP}}:9100
+        widget:
+          type: prometheusmetric
+          url: http://{{HOMEPAGE_VAR_NAS_IP}}:9090
+          refreshInterval: 30000
+          metrics:
+            - label: CPU
+              query: 100 - avg(rate(node_cpu_seconds_total{job="pi",mode="idle"}[5m])) * 100
+              format: { type: percent }
+            - label: RAM
+              query: (1 - node_memory_MemAvailable_bytes{job="pi"} / node_memory_MemTotal_bytes{job="pi"}) * 100
+              format: { type: percent }
+            - label: Temp
+              query: max(node_thermal_zone_temp{job="pi"})
+              format: { type: number, suffix: "°C" }
+            - label: Disk
+              query: (1 - node_filesystem_avail_bytes{job="pi",mountpoint="/"} / node_filesystem_size_bytes{job="pi",mountpoint="/"}) * 100
+              format: { type: percent }
+    - Homebridge:
+        icon: homebridge.png
+        href: https://homebridge.{{HOMEPAGE_VAR_DOMAIN}}
+        description: HomeKit bridge (Pi)
+        widget:
+          type: homebridge
+          url: http://{{HOMEPAGE_VAR_PI_IP}}:8581
+          username: "{{HOMEPAGE_VAR_HOMEBRIDGE_USER}}"
+          password: "{{HOMEPAGE_VAR_HOMEBRIDGE_PASS}}"
+
+- Cloud:
+    - Nextcloud:
+        icon: nextcloud.png
+        href: https://cloud.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Personal cloud
+        server: nas
+        container: nextcloud
+
+- Network:
+    - Nginx Proxy Manager:
+        icon: nginx-proxy-manager.png
+        href: https://npm.{{HOMEPAGE_VAR_DOMAIN}}
+        description: HTTPS for every app
+        server: nas
+        container: npm
+    - Tailscale:
+        icon: tailscale.png
+        href: https://login.tailscale.com/admin/machines
+        description: Remote access
+        server: nas
+        container: tailscale
+    - Gluetun VPN:
+        icon: gluetun.png
+        description: VPN tunnel for qBittorrent
+        server: nas
+        container: gluetun
+
+- Monitoring:
+    - Uptime Kuma:
+        icon: uptime-kuma.png
+        href: https://status.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Is every app up? + cert expiry
+        server: nas
+        container: uptime-kuma
+    - Unpoller:
+        icon: unifi.png
+        href: https://grafana.{{HOMEPAGE_VAR_DOMAIN}}
+        description: UniFi stats
+        server: nas
+        container: unpoller
+    - ntfy:
+        icon: ntfy.png
+        href: https://ntfy.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Phone alerts
+        server: nas
+        container: ntfy
+    - Grafana:
+        icon: grafana.png
+        href: https://grafana.{{HOMEPAGE_VAR_DOMAIN}}/d/homelab/home-lab
+        description: Home Lab dashboard
+        server: nas
+        container: grafana
+
+- Behind the scenes:
+    - Prometheus:
+        icon: prometheus.png
+        description: Metrics database
+        server: nas
+        container: prometheus
+    - cAdvisor:
+        icon: cadvisor.png
+        description: Container stats
+        server: nas
+        container: cadvisor
+    - Node Exporter:
+        icon: prometheus.png
+        description: NAS stats
+        server: nas
+        container: node-exporter
+    - Pi-hole Exporter:
+        icon: pi-hole.png
+        description: DNS stats
+        server: nas
+        container: pihole-exporter
+    - Recyclarr:
+        icon: recyclarr.png
+        description: Quality profile sync
+        server: nas
+        container: recyclarr
+    - Jellystat DB:
+        icon: postgres.png
+        description: Postgres
+        server: nas
+        container: jellystat-db
+    - Nextcloud DB:
+        icon: mariadb.png
+        description: MariaDB
+        server: nas
+        container: nextcloud-db
+    - Nextcloud Redis:
+        icon: redis.png
+        description: Cache
+        server: nas
+        container: nextcloud-redis
