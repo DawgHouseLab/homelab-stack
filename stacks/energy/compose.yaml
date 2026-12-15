@@ -1,0 +1,178 @@
+# Energy: Sense monitor -> Prometheus -> Grafana.
+# Sense has no official API; this uses the community sense_energy library,
+# so it could break if Sense changes their app. Credentials live in .env.
+# The exporter script is embedded below (EXPORTER_SCRIPT) so the stack is one file.
+# Metrics: http://<nas-ip>:9550/metrics (Prometheus job "sense"; Grafana "Home Energy").
+services:
+  sense-exporter:
+    image: python:3.13-slim
+    container_name: sense-exporter
+    restart: unless-stopped
+    init: true # lets the container stop cleanly
+    environment:
+      TZ: ${TZ:-America/New_York}
+      SENSE_EMAIL: ${SENSE_EMAIL}
+      SENSE_PASSWORD: ${SENSE_PASSWORD}
+      SENSE_MFA_SECRET: ${SENSE_MFA_SECRET:-}
+      POLL_SECONDS: ${POLL_SECONDS:-60}
+      PRICE_SUPER_OFFPEAK: ${PRICE_SUPER_OFFPEAK:-0.0648}
+      PRICE_OFFPEAK: ${PRICE_OFFPEAK:-0.1606}
+      PRICE_ONPEAK: ${PRICE_ONPEAK:-0.4112}
+      PIP_ROOT_USER_ACTION: ignore
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      EXPORTER_SCRIPT: |
+        """Sense energy monitor -> Prometheus exporter.
+
+        Polls the Sense cloud (unofficial API, via the sense_energy library) and serves
+        metrics on :9550 for Prometheus. Also tracks kWh and estimated cost per
+        time-of-use period, so Grafana can show what the house costs to run.
+
+        Settings come from environment variables (see .env.example).
+        """
+        import os
+        import time
+        import logging
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        from prometheus_client import Counter, Gauge, start_http_server
+        from sense_energy import Senseable, SenseMFARequiredException
+
+        log = logging.getLogger("sense-exporter")
+        logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(message)s")
+
+        EMAIL = os.environ["SENSE_EMAIL"]
+        PASSWORD = os.environ["SENSE_PASSWORD"]
+        MFA_SECRET = os.environ.get("SENSE_MFA_SECRET", "").strip()
+        POLL = max(int(os.environ.get("POLL_SECONDS", "60")), 30)
+        TREND_POLL = int(os.environ.get("TREND_POLL_SECONDS", "900"))
+        TZ = ZoneInfo(os.environ.get("TZ", "America/New_York"))
+
+        # Time-of-use schedule. Defaults match Georgia Power "Overnight Advantage":
+        #   super off-peak 11pm-7am every day, on-peak 2pm-7pm weekdays June-September,
+        #   off-peak everything else. Prices are dollars per kWh; set them to your
+        #   all-in price (energy + fuel + riders) so the cost panels match the bill.
+        SUPER_START = int(os.environ.get("TOU_SUPER_OFFPEAK_START", "23"))
+        SUPER_END = int(os.environ.get("TOU_SUPER_OFFPEAK_END", "7"))
+        PEAK_START = int(os.environ.get("TOU_PEAK_START", "14"))
+        PEAK_END = int(os.environ.get("TOU_PEAK_END", "19"))
+        PEAK_MONTHS = {int(m) for m in os.environ.get("TOU_PEAK_MONTHS", "6,7,8,9").split(",") if m}
+        PRICES = {
+            "super_off_peak": float(os.environ.get("PRICE_SUPER_OFFPEAK", "0.0648")),
+            "off_peak": float(os.environ.get("PRICE_OFFPEAK", "0.1606")),
+            "on_peak": float(os.environ.get("PRICE_ONPEAK", "0.4112")),
+        }
+        PERIOD_CODE = {"super_off_peak": 0, "off_peak": 1, "on_peak": 2}
+
+        up = Gauge("sense_up", "1 if the last poll of the Sense API worked")
+        watts = Gauge("sense_watts", "Whole-house power right now (W)")
+        solar = Gauge("sense_solar_watts", "Solar production right now (W)")
+        volts = Gauge("sense_volts", "Voltage per leg", ["leg"])
+        hz = Gauge("sense_hz", "Mains frequency")
+        dev_watts = Gauge("sense_device_watts", "Power per detected device (W)", ["device"])
+        usage = Gauge("sense_usage_kwh", "Sense's own usage totals for the current period", ["period"])
+        rate_period = Gauge("sense_rate_period", "Current time-of-use period: 0 super off-peak, 1 off-peak, 2 on-peak")
+        price = Gauge("sense_price_per_kwh", "Price for the current time-of-use period (dollars per kWh)")
+        energy = Counter("sense_energy_kwh", "Energy used, by time-of-use period (kWh)", ["tou"])
+        cost = Counter("sense_cost_dollars", "Estimated energy cost, by time-of-use period (dollars)", ["tou"])
+        for p in PRICES:
+            energy.labels(p)
+            cost.labels(p)
+
+
+        def tou_period(now):
+            h = now.hour
+            in_super = (h >= SUPER_START or h < SUPER_END) if SUPER_START > SUPER_END else (SUPER_START <= h < SUPER_END)
+            if in_super:
+                return "super_off_peak"
+            if now.month in PEAK_MONTHS and now.weekday() < 5 and PEAK_START <= h < PEAK_END:
+                return "on_peak"
+            return "off_peak"
+
+
+        def login():
+            s = Senseable(api_timeout=15, wss_timeout=15)
+            try:
+                s.authenticate(EMAIL, PASSWORD)
+            except SenseMFARequiredException:
+                if not MFA_SECRET:
+                    raise SystemExit("Sense account needs a 2FA code: set SENSE_MFA_SECRET to the authenticator secret")
+                import pyotp
+                s.validate_mfa(pyotp.TOTP(MFA_SECRET).now())
+            s.rate_limit = POLL - 5
+            log.info("Signed in to Sense")
+            return s
+
+
+        def main():
+            start_http_server(int(os.environ.get("PORT", "9550")))
+            sense = None
+            last_poll = None
+            last_trend = 0.0
+            seen_devices = set()
+            backoff = POLL
+            while True:
+                try:
+                    if sense is None:
+                        sense = login()
+                    sense.update_realtime()
+                    rt = sense.get_realtime() or {}
+                    w = float(rt.get("w", 0))
+                    watts.set(w)
+                    solar.set(float(rt.get("solar_w", 0) or 0))
+                    hz.set(float(rt.get("hz", 0) or 0))
+                    for i, v in enumerate(rt.get("voltage", []) or []):
+                        volts.labels(str(i + 1)).set(float(v))
+
+                    current = {}
+                    for d in rt.get("devices", []) or []:
+                        name = d.get("name") or d.get("id", "unknown")
+                        current[name] = current.get(name, 0.0) + float(d.get("w", 0))
+                    for name in seen_devices - current.keys():
+                        dev_watts.labels(name).set(0)
+                    for name, dw in current.items():
+                        dev_watts.labels(name).set(dw)
+                    seen_devices |= current.keys()
+
+                    now = datetime.now(TZ)
+                    period = tou_period(now)
+                    rate_period.set(PERIOD_CODE[period])
+                    price.set(PRICES[period])
+                    mono = time.monotonic()
+                    if last_poll is not None:
+                        hours = min(mono - last_poll, POLL * 3) / 3600
+                        kwh = w * hours / 1000
+                        energy.labels(period).inc(kwh)
+                        cost.labels(period).inc(kwh * PRICES[period])
+                    last_poll = mono
+
+                    if mono - last_trend >= TREND_POLL:
+                        sense.update_trend_data()
+                        usage.labels("day").set(sense.daily_usage or 0)
+                        usage.labels("week").set(sense.weekly_usage or 0)
+                        usage.labels("month").set(sense.monthly_usage or 0)
+                        usage.labels("year").set(sense.yearly_usage or 0)
+                        last_trend = mono
+
+                    up.set(1)
+                    backoff = POLL
+                except SystemExit:
+                    raise
+                except Exception as e:  # network blips, expired tokens, API changes
+                    up.set(0)
+                    last_poll = None
+                    log.warning("Poll failed: %s", e)
+                    if "authenticat" in str(e).lower() or "unauthorized" in str(e).lower():
+                        sense = None
+                    backoff = min(backoff * 2, 900)
+                time.sleep(backoff)
+
+
+        if __name__ == "__main__":
+            main()
+    command:
+      - sh
+      - -c
+      - pip install --no-cache-dir -q sense_energy==0.14.1 prometheus_client pyotp && printf '%s' "$$EXPORTER_SCRIPT" > /tmp/sense_exporter.py && exec python -u /tmp/sense_exporter.py
+    ports:
+      - "9550:9550"
