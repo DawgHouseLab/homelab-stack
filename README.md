@@ -25,6 +25,8 @@ It also works on any Linux box with Docker.
 
 > Fork it, fill in each stack's `.env`, and you have the same setup.
 
+The network around it (UniFi gateway and Wi-Fi, VLANs and firewall zones, Pi-hole and Homebridge on the Pi) lives in its companion repo, [**home-network**](https://github.com/DawgHouseLab/home-network).
+
 ## What's inside
 
 | Stack | Apps | What it does |
