@@ -97,3 +97,35 @@ Notes:
 - Forgot your password? Run the hash command again, replace the user's `password:` line in
   `${APPDATA}/authelia/users_database.yml`, and restart the container.
 
+
+### Skip each app's own login (optional)
+
+Behind Authelia, most apps still show their own login page, so you sign in twice. These apps can
+trust Authelia instead:
+
+- **Grafana:** add these to the `grafana` service's `environment:` in the `monitoring` stack.
+  Grafana then signs you in as your Authelia user, but only accepts that from NPM, so opening port
+  3000 directly still asks for the Grafana password.
+  ```yaml
+      - GF_AUTH_PROXY_ENABLED=true
+      - GF_AUTH_PROXY_HEADER_NAME=Remote-User
+      - GF_AUTH_PROXY_HEADER_PROPERTY=username
+      - GF_AUTH_PROXY_HEADERS=Name:Remote-Name Email:Remote-Email
+      - GF_AUTH_PROXY_AUTO_SIGN_UP=true
+      - GF_AUTH_PROXY_WHITELIST=172.18.0.2 # NPM's container IP (see below)
+      - GF_USERS_AUTO_ASSIGN_ORG_ROLE=Admin
+  ```
+  Find NPM's IP in its container terminal with `awk '/32 host/ {print f} {f=$2}' /proc/net/fib_trie | sort -u`
+  (the address that isn't 127.0.0.1). It stays the same as long as the network stack isn't recreated from scratch.
+- **Radarr, Sonarr, Prowlarr:** in each app's `config.xml`, change
+  `<AuthenticationMethod>Forms</AuthenticationMethod>` to `External`, then restart the container.
+  (Their *Disabled for local addresses* setting doesn't work through a reverse proxy, because they
+  treat any request NPM forwards as remote.)
+- **qBittorrent:** Options → Web UI → *Bypass authentication for clients in whitelisted IP subnets*,
+  with `172.16.0.0/12` (Docker's networks, which includes NPM).
+- **Uptime Kuma:** Settings → Security → *Disable Auth*.
+
+The trade-off: with its own login off, an app is also open to anyone on your home network (or tailnet)
+who goes to `NAS_IP:port` directly, skipping Authelia. That's fine for these; keep the login on apps that
+control the whole server or your network (TrueNAS, Dockge, NPM, Pi-hole, Homebridge).
+Homepage widgets use API keys, so they keep working either way.
