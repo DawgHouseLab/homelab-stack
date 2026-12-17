@@ -3,6 +3,7 @@
 #   node-exporter = NAS stats, cAdvisor = per-container stats, pihole-exporter = DNS stats,
 #   Unpoller = UniFi network stats, Uptime Kuma = "does each web page actually load?" + cert expiry
 #   smartctl-exporter = drive health (SMART), blackbox-exporter = HTTPS checks + cert days left
+#   Loki = every container's logs for 14 days, Alloy = reads them from Docker and ships them to Loki
 #
 # Files next to this compose.yaml (relative paths): prometheus.yml and grafana/
 
@@ -141,6 +142,45 @@ services:
     # checks that each https://<app>.<your domain> loads, and how many days its certificate has left
     image: prom/blackbox-exporter:latest
     container_name: blackbox-exporter
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  loki:
+    # stores every container's log lines for 14 days; search them in Grafana (Explore > Loki)
+    image: grafana/loki:latest
+    container_name: loki
+    user: "0"
+    command:
+      - -config.file=/etc/loki/local-config.yaml # the image's built-in single-node setup
+      - -store.retention=336h # keep 14 days
+      - -compactor.retention-enabled=true
+      - -compactor.delete-request-store=filesystem
+      - -distributor.ingestion-rate-limit-mb=16 # room for the first catch-up of old logs
+      - -distributor.ingestion-burst-size-mb=32
+      - -reporting.enabled=false
+      - -log.level=warn
+    volumes:
+      - ${APPDATA}/monitoring/loki:/loki
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  alloy:
+    # reads each container's logs from Docker and ships them to Loki (alloy/config.alloy)
+    image: grafana/alloy:latest
+    container_name: alloy
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${APPDATA}/monitoring/alloy:/var/lib/alloy/data # remembers where it left off in each log
+    depends_on:
+      - loki
     labels:
       - wud.watch.digest=true
     restart: unless-stopped

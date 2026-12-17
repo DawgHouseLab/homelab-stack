@@ -77,6 +77,16 @@ This overlaps with Uptime Kuma on purpose: Kuma sends the alerts, and these put 
 
 The **Lab health** card's *Last backup* value needs the backup tasks to record when they finish. See [Backups](07-backups-updates.md#show-the-last-backup-on-the-dashboard).
 
+## Logs (Loki)
+
+Every container's output (what you'd see in Dockge's log pane) is collected by **Alloy** and stored in **Loki** for 14 days, labeled with the container and stack it came from.
+
+- **Grafana → Explore → Loki** to search, e.g. `{container="jellyfin"} |= "error"` or `{stack="media"}`.
+- The **Logs** row on the Home Lab dashboard shows error lines per container and the most recent ones across everything.
+- Nothing to set up: Grafana's Loki data source is provisioned, and Alloy finds new containers on its own.
+
+On first start Alloy reads each container's existing log history, so expect a burst for a few minutes; Loki's ingest limit is raised to allow for it. Loki and Alloy use about 250 MB of RAM together.
+
 ## Uptime Kuma
 
 Grafana knows whether a container is *running*; Uptime Kuma checks whether the page actually
