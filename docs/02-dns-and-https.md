@@ -64,3 +64,36 @@ Apps on the Pi (Homebridge, Pi-hole's web page) work too: just forward to the Pi
 | Grafana | `GF_SERVER_ROOT_URL=https://grafana.yourdomain.com` (alert links) |
 | Seerr | Settings → General → Application URL (notification links) |
 | ntfy | `NTFY_BASE_URL`, and it **must match** what your phone subscribes with (see stacks/alerts) |
+
+## Single sign-on (Authelia)
+
+Optional: one sign-in page, with your password plus a **passkey** (Face ID / Touch ID), in front of the
+admin apps. Sign in once and you stay signed in for a month on that device (one day without *Remember me*).
+
+What to protect: the admin apps (Dockge, TrueNAS, Grafana, Uptime Kuma, What's Up Docker, Pi-hole,
+Homebridge, Jellystat, the *arr apps, qBittorrent, NPM). Leave out apps with their own phone apps or
+clients (Jellyfin, Nextcloud, ntfy, Seerr) and Homepage. Homepage widgets talk to the apps directly
+by IP and port, so they keep working either way.
+
+1. **Start Authelia.** Create the [`auth`](../stacks/auth) stack with its `.env` filled in except `ADMIN_HASH`,
+   and deploy. Open the container's terminal in Dockge, run `authelia crypto hash generate argon2`,
+   and type your password twice. Put the `Digest` value in `.env` as `ADMIN_HASH='$argon2id$...'`
+   (single quotes) and deploy again.
+2. **Add the sign-in page** in NPM: a proxy host `auth.yourdomain.com` → `NAS_IP:9091`, using the wildcard
+   certificate and **Force SSL**.
+3. **Give NPM the snippets.** The `network` stack mounts [`stacks/network/snippets`](../stacks/network/snippets)
+   at `/snippets`. Change the IP in `authelia-location.conf` to your NAS, then redeploy the network stack.
+4. **Sign in and add your passkey** at `https://auth.yourdomain.com` → Settings → Two-factor → WebAuthn.
+   It asks for a one-time code first: read it with `cat /config/notification.txt` in the Authelia terminal.
+   Do this **before** protecting Dockge, or you can't reach that terminal.
+5. **Protect each app.** In NPM, edit the proxy host → **Advanced** and paste the block from
+   [`protected-host.txt`](../stacks/network/snippets/protected-host.txt). Do NPM's own host last; if anything
+   goes wrong, NPM's admin page is always at `http://NAS_IP:81`.
+
+Notes:
+- Only names under your domain can use the sign-in. Old names like `app.localdomain` stop working for protected apps.
+- Uptime Kuma and the HTTPS checks follow the redirect to the sign-in page, so for protected apps they
+  confirm Authelia and NPM are up. Point a monitor at `http://NAS_IP:port` to check the app itself.
+- Forgot your password? Run the hash command again, replace the user's `password:` line in
+  `${APPDATA}/authelia/users_database.yml`, and restart the container.
+

@@ -1,0 +1,13 @@
+# Paste this into a proxy host's Advanced tab in Nginx Proxy Manager to require the
+# Authelia sign-in. (It has to be pasted, not included: NPM only drops its own
+# "location /" when it sees one written in the Advanced box.)
+# Locked out? NPM's admin page is always at http://NAS_IP:81
+
+include /snippets/authelia-location.conf;
+location / {
+    include /snippets/authelia-authrequest.conf;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $http_connection;
+    include conf.d/include/proxy.conf;
+}
