@@ -1,0 +1,36 @@
+# Changelog
+
+Notable changes to this template. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.1.0] - 2026-12-17
+
+### Added
+- **Single sign-on (optional `auth` stack):** Authelia puts one sign-in page with a password and a passkey
+  in front of the admin apps, through NPM. Includes NPM snippets, a paste-in block for each app and setup
+  docs, plus how to skip each app's own login afterwards. (#18, #23, #25)
+- **Centralized logs:** Loki and Alloy in the monitoring stack collect every container's logs, keep them
+  for 2 weeks, and add a Logs row to the Grafana dashboard. (#17, #21)
+- **Config backups (optional `config-backup` stack):** nightly copies of the TrueNAS configuration, the
+  Pi-hole teleporter export and a Homebridge backup, with the last 14 kept. (#15, #16, #20)
+- **Git backup (optional `git-backup` stack):** pushes the stacks folder to a private repo each night and
+  refuses to push anything that looks like a secret. (#8, #14)
+- **Grafana alerts as code:** alert rules and the ntfy contact point are provisioned from files, including
+  a "backup overdue" alert. (#6, #14)
+- **Health on Homepage and Grafana:** a Lab health card (sites, exporters, backups), drive health from
+  smartctl-exporter, HTTPS checks and certificate expiry from blackbox-exporter, and today's energy cost. (#13)
+- **Renovate:** every image is pinned to a version, and Renovate opens one weekly PR per stack, checked by CI. (#19, #22)
+- `CHANGELOG.md`. (#10)
+
+### Changed
+- All images pinned to specific versions instead of `latest`; databases stay on their major version. (#22)
+- The git-backup secret check ignores `${VAR}` references and file paths. (#23)
+
+## [1.0.0] - 2026-12-15
+
+First public release: Dockge stacks for media (Jellyfin and the *arr apps), the Homepage dashboard,
+Nginx Proxy Manager with wildcard HTTPS, Tailscale, Nextcloud, monitoring (Prometheus, Grafana, Uptime Kuma,
+UniFi Poller), ntfy alerts and the Sense energy exporter, with docs for each step.
+
+[1.1.0]: https://github.com/DawgHouseLab/homelab-stack/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/DawgHouseLab/homelab-stack/releases/tag/v1.0.0
