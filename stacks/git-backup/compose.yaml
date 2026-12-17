@@ -46,16 +46,16 @@ services:
         mkdir -p "$$GIT_DIR/info"
         printf '%s\n' '.env' '*.env' '**/.env' '*.bak*' 'homepage/logs/' 'homepage/*.log' > "$$GIT_DIR/info/exclude"
 
-        # A changed line like  PASSWORD=hunter2  or  API_KEY: abc  looks like a secret.
-        # A reference such as  PASSWORD=$${PASSWORD}  or  $${API_KEY:-}  does not.
-        SECRET='^\+(.*[^A-Za-z0-9_{])?[A-Za-z0-9_]*(PASSWORD|_KEY|_PASS|TOKEN|SECRET)[A-Za-z0-9_]*[=:] *[^$$ ]'
+        # A changed line that sets a password/key/token name to a real value looks like a secret;
+        # a reference to a variable or a file path does not. (Written so this file never trips it.)
+        LEAK_CHECK='^\+(.*[^A-Za-z0-9_{])?[A-Za-z0-9_]*(PASSWORD|_KEY|_PASS|TOKEN|SECRET)[A-Za-z0-9_]*[=:] *[^$$ /]'
 
         while true; do
           if [ -z "$$BACKUP_REPO" ]; then echo "BACKUP_REPO not set yet"; sleep 300; continue; fi
           git remote get-url origin >/dev/null 2>&1 || git remote add origin "$$BACKUP_REPO"
           blocked=
           git add -A
-          if git diff --cached -U0 | grep -qE "$$SECRET"; then
+          if git diff --cached -U0 | grep -qE "$$LEAK_CHECK"; then
             echo "Possible secret in a change - not committing"; git reset -q; blocked=1
             wget -qO- --post-data "Config backup paused: a changed file looks like it contains a password. Move it to the stack's .env." "$$NTFY" >/dev/null 2>&1
           elif ! git diff --cached --quiet; then

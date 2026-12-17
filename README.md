@@ -39,6 +39,7 @@ It also works on any Linux box with Docker.
 | [`energy`](stacks/energy) *(optional)* | Sense exporter | Whole-home power from a Sense monitor, with time-of-use cost tracking in Grafana |
 | [`git-backup`](stacks/git-backup) *(optional)* | Git | Hourly commit of every compose file and the Homepage config to a private repo, with a check that stops passwords from being committed |
 | [`config-backup`](stacks/config-backup) *(optional)* | Alpine | Nightly copies of the TrueNAS configuration, Pi-hole and Homebridge, kept 14 days and picked up by the off-site backup |
+| [`auth`](stacks/auth) *(optional)* | Authelia | One sign-in page with a password and a passkey (Face ID / Touch ID) in front of the admin apps |
 
 Plus [`scripts/smart-check.sh`](scripts/smart-check.sh), a daily drive-health check that only pings you when a disk looks wrong.
 
@@ -99,7 +100,7 @@ paste the compose file, paste your filled-in `.env`, then click **Deploy**.
 | 3004 | Uptime Kuma | 8096 | Jellyfin |
 | 9090 | Prometheus | 8989 | Sonarr |
 | 9100 | node-exporter (host) | 9696 | Prowlarr |
-| 9550 | Sense exporter (optional) | | |
+| 9550 | Sense exporter (optional) | 9091 | Authelia (optional) |
 
 ## Roadmap
 

@@ -1,0 +1,100 @@
+# Authelia (optional): one sign-in page, with a password plus a passkey (Face ID / Touch ID),
+# in front of the admin apps. Nginx Proxy Manager asks Authelia "is this person signed in?"
+# before showing a protected app; apps with their own phone apps (Jellyfin, Nextcloud, ntfy,
+# Seerr) keep their own logins. Sign-in page: https://auth.<your domain>
+#
+# Setup (docs/02-dns-and-https.md#single-sign-on-authelia):
+#   1. Deploy. With no user yet it waits; open its terminal and run
+#        authelia crypto hash generate argon2
+#      then put the Digest in .env as ADMIN_HASH='...' (single quotes) and deploy again.
+#   2. Add a proxy host auth.<your domain> -> NAS_IP:9091 in Nginx Proxy Manager.
+#   3. Paste the protected-host block into each admin app's Advanced tab.
+#
+# Secrets (session, storage, reset links) are generated on first start and never leave
+# ${APPDATA}/authelia. One-time codes (e.g. for registering a passkey) are written to
+# ${APPDATA}/authelia/notification.txt instead of being emailed.
+
+services:
+  authelia:
+    image: authelia/authelia:4.39.28
+    container_name: authelia
+    environment:
+      TZ: ${TZ}
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_NAME: ${ADMIN_NAME}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_HASH: ${ADMIN_HASH-}
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /config/secrets/jwt
+      AUTHELIA_SESSION_SECRET_FILE: /config/secrets/session
+      AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: /config/secrets/storage
+      CONFIG_YAML: |
+        # Authelia: one sign-in page (password + passkey) in front of the admin apps.
+        theme: dark
+        server:
+          address: tcp://0.0.0.0:9091
+        log:
+          level: info
+        authentication_backend:
+          file:
+            path: /config/users_database.yml
+            password:
+              algorithm: argon2
+        access_control:
+          default_policy: deny
+          rules:
+            - domain: "*.${DOMAIN}"
+              policy: two_factor
+        session:
+          cookies:
+            - domain: ${DOMAIN}
+              authelia_url: https://auth.${DOMAIN}
+              default_redirection_url: https://home.${DOMAIN}
+              expiration: 1d
+              inactivity: 1d
+              remember_me: 1M
+        regulation:
+          max_retries: 5
+          find_time: 10m
+          ban_time: 30m
+        webauthn:
+          disable: false
+          display_name: Home Lab
+          attestation_conveyance_preference: indirect
+        totp:
+          disable: false
+          issuer: Home Lab
+        storage:
+          local:
+            path: /config/db.sqlite3
+        notifier:
+          filesystem:
+            filename: /config/notification.txt
+      START_SCRIPT: |
+        set -eu
+        mkdir -p /config/secrets
+        for s in jwt session storage; do # random secrets, made once and never shown
+          [ -s /config/secrets/$$s ] || head -c 64 /dev/urandom | base64 | tr -d '\n/+=' > /config/secrets/$$s
+        done
+        chmod 600 /config/secrets/*
+        printf '%s\n' "$$CONFIG_YAML" > /config/configuration.yml
+        if [ ! -s /config/users_database.yml ]; then
+          if [ -z "$${ADMIN_HASH-}" ]; then
+            echo "No user yet. Open this container's terminal, run:  authelia crypto hash generate argon2"
+            echo "then put the result in the stack's .env as ADMIN_HASH='...' and deploy again."
+            exec sleep infinity
+          fi
+          printf 'users:\n  %s:\n    displayname: "%s"\n    password: "%s"\n    email: %s\n    groups: [admins]\n' \
+            "$$ADMIN_USER" "$$ADMIN_NAME" "$$ADMIN_HASH" "$$ADMIN_EMAIL" > /config/users_database.yml
+          chmod 600 /config/users_database.yml
+        fi
+        exec /app/entrypoint.sh --config /config/configuration.yml
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - printf '%s\n' "$$START_SCRIPT" > /tmp/start.sh && exec sh /tmp/start.sh
+    ports:
+      - 9091:9091 # Nginx Proxy Manager checks sign-ins here (LAN only)
+    volumes:
+      - ${APPDATA}/authelia:/config # users, passkeys, sessions, secrets
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped

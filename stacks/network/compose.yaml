@@ -39,6 +39,7 @@ services:
     volumes:
       - ${APPDATA}/npm/data:/data
       - ${APPDATA}/npm/letsencrypt:/etc/letsencrypt
+      - ./snippets:/snippets:ro # Authelia sign-in snippets (optional, see stacks/auth)
     labels:
       - wud.watch.digest=true
     restart: unless-stopped

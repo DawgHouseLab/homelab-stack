@@ -308,6 +308,12 @@
                   maximumFractionDigits: 1
 
 - Behind the scenes:
+    - Authelia: # optional: the auth stack
+        icon: authelia.png
+        href: https://auth.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Sign-in + passkey for admin apps
+        server: nas
+        container: authelia
     - Prometheus:
         icon: prometheus.png
         description: Metrics database
