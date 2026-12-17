@@ -12,7 +12,11 @@ real HTTPS for every app, private remote access, and monitoring that pings your 
 ![TrueNAS](https://img.shields.io/badge/TrueNAS_SCALE-0095D5?logo=truenas&logoColor=white)
 ![Tailscale](https://img.shields.io/badge/Tailscale-242424?logo=tailscale&logoColor=white)
 
-<img src="docs/images/homepage.jpg" alt="Homepage dashboard showing every app with live stats" width="900">
+<img src="docs/images/homepage.jpg" alt="Homepage dashboard, Overview tab: lab health, servers, network, power and media" width="900">
+
+<details><summary>See every app (Apps tab)</summary><br>
+<img src="docs/images/homepage-apps.jpg" alt="Homepage dashboard, Apps tab: every app with live stats, plus the behind-the-scenes services" width="900">
+</details>
 
 </div>
 
