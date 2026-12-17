@@ -28,8 +28,10 @@ services:
       - WUD_TRIGGER_NTFY_PHONE_MODE=batch
       - WUD_TRIGGER_NTFY_PHONE_THRESHOLD=major # notify on real version updates, not image rebuilds
       # Login for the WUD web page
-      - WUD_AUTH_BASIC_ADMIN_USER=${WUD_ADMIN_USER}
-      - WUD_AUTH_BASIC_ADMIN_HASH=${WUD_ADMIN_HASH}
+      # WUD 9 needs a login. This creates the first admin on first start; after that, users and
+      # passwords live in WUD's database (change them in WUD -> Users).
+      - WUD_AUTH_ADMIN_USER=${WUD_ADMIN_USER}
+      - WUD_AUTH_ADMIN_PASSWORD=${WUD_ADMIN_PASSWORD}
     labels:
       - wud.trigger.exclude=docker.local # notify only; update this one by hand
     restart: unless-stopped
