@@ -20,6 +20,22 @@ Tips from experience:
   `BACKUP_REPO`. It records its own "last backup" time, so it shows up on the dashboard
   and in the **Backup overdue** alert with no post-script.
 
+## TrueNAS, Pi-hole and Homebridge settings
+
+The Cloud Sync tasks copy your app data, but not TrueNAS's own configuration, and nothing from the Pi.
+The optional [`config-backup`](../stacks/config-backup) stack covers both: every night at 2:30 it saves
+
+- the TrueNAS configuration database plus its *secret seed* (needed for a restore to keep saved passwords such as cloud credentials),
+- a Pi-hole Teleporter export, and
+- a full Homebridge backup,
+
+to `apps/config-backups`, keeping 14 nights. The 3 AM apps Cloud Sync then takes them off-site.
+
+To restore: **TrueNAS** → System → General → Manage Configuration → Upload, using the `truenas-config-….tar` (it holds both files, the same format TrueNAS's own "Save with secret seed" makes).
+**Pi-hole** → Settings → Teleporter → Import. **Homebridge** → the UI's Backup & Restore page.
+
+The secret seed decrypts the passwords stored in TrueNAS, so treat these files like a password: the folder is readable by root only.
+
 ## Show the last backup on the dashboard
 
 Homepage's **Lab health** card shows how long ago the oldest backup last succeeded. Each backup task writes the time to a small file when it finishes, and node-exporter passes it to Prometheus.

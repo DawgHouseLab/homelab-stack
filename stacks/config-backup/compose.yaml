@@ -1,0 +1,91 @@
+# Config backups (optional): every night, copies of the settings the other backups miss.
+#   - TrueNAS's own configuration (users, shares, tasks, pool settings) + its secret seed
+#   - Pi-hole (Teleporter export, through its API)
+#   - Homebridge (its full backup, through its API)
+# Kept 14 days in ${APPDATA}/config-backups, so the nightly apps Cloud Sync takes them off-site.
+# Each success records a time for the Homepage "Lab health" card and the "Backup overdue" alert.
+#
+# Leave PIHOLE_PASSWORD or HOMEBRIDGE_PASS empty to skip that one.
+# The TrueNAS part needs TrueNAS SCALE (it reads /data); elsewhere it just logs FAIL and moves on.
+
+services:
+  config-backup:
+    image: alpine:latest
+    container_name: config-backup
+    init: true # lets the container stop cleanly
+    environment:
+      TZ: ${TZ}
+      PI_IP: ${PI_IP}
+      RUN_AT: ${RUN_AT-02:30} # before a 3 AM off-site sync
+      PIHOLE_PASSWORD: ${PIHOLE_PASSWORD-}
+      HOMEBRIDGE_USER: ${HOMEBRIDGE_USER-admin}
+      HOMEBRIDGE_PASS: ${HOMEBRIDGE_PASS-}
+      BACKUP_SCRIPT: |
+        #!/bin/sh
+        # Nightly copies of things the other backups miss: TrueNAS's own settings, Pi-hole, Homebridge.
+        # Each success records a time for the Homepage Lab health card and the Backup overdue alert.
+        set -u
+        OUT=/backups; TF=/textfile; KEEP=14
+        apk add --no-cache curl sqlite jq tzdata >/dev/null
+
+        stamp() { # $$1 = task name
+          echo "backup_last_success_timestamp_seconds{task=\"$$1\"} $$(date +%s)" > "$$TF/$$1.prom.tmp" && mv "$$TF/$$1.prom.tmp" "$$TF/$$1.prom"
+        }
+        prune() { # keep the newest $$KEEP files in folder $$1
+          ls -1t "$$1"/* 2>/dev/null | tail -n +$$((KEEP + 1)) | xargs -r rm --
+        }
+        ok() { echo "$$(date '+%F %T') OK   $$*"; }
+        bad() { echo "$$(date '+%F %T') FAIL $$*"; }
+
+        truenas() {
+          d=$$OUT/truenas; mkdir -p "$$d"; t=$$(mktemp -d)
+          # .backup makes a consistent copy even while TrueNAS is writing to it
+          if sqlite3 /data/freenas-v1.db ".backup '$$t/freenas-v1.db'" && cp /data/pwenc_secret "$$t/" \
+             && tar -cf "$$d/truenas-config-$$(date +%F).tar" -C "$$t" freenas-v1.db pwenc_secret; then
+            chmod 600 "$$d"/*; prune "$$d"; stamp truenas-config; ok "TrueNAS config"
+          else bad "TrueNAS config"; fi
+          rm -rf "$$t"
+        }
+
+        pihole() {
+          [ -n "$${PIHOLE_PASSWORD-}" ] || { bad "Pi-hole: PIHOLE_PASSWORD not set"; return; }
+          d=$$OUT/pihole; mkdir -p "$$d"; f="$$d/pihole-teleporter-$$(date +%F).zip"
+          sid=$$(curl -sf -X POST "http://$$PI_IP/api/auth" -H 'Content-Type: application/json' \
+                -d "$$(jq -nc --arg p "$$PIHOLE_PASSWORD" '{password:$$p}')" | jq -r '.session.sid // empty')
+          [ -n "$$sid" ] || { bad "Pi-hole: login failed"; return; }
+          if curl -sf "http://$$PI_IP/api/teleporter" -H "X-FTL-SID: $$sid" -o "$$f" && unzip -l "$$f" >/dev/null 2>&1; then
+            prune "$$d"; stamp pihole; ok "Pi-hole ($$(du -h "$$f" | cut -f1))"
+          else rm -f "$$f"; bad "Pi-hole teleporter"; fi
+          curl -sf -X DELETE "http://$$PI_IP/api/auth" -H "X-FTL-SID: $$sid" >/dev/null # free the session
+        }
+
+        homebridge() {
+          [ -n "$${HOMEBRIDGE_PASS-}" ] || { bad "Homebridge: HOMEBRIDGE_PASS not set"; return; }
+          d=$$OUT/homebridge; mkdir -p "$$d"; f="$$d/homebridge-backup-$$(date +%F).tar.gz"
+          tok=$$(curl -sf -X POST "http://$$PI_IP:8581/api/auth/login" -H 'Content-Type: application/json' \
+                -d "$$(jq -nc --arg u "$$HOMEBRIDGE_USER" --arg p "$$HOMEBRIDGE_PASS" '{username:$$u,password:$$p}')" | jq -r '.access_token // empty')
+          [ -n "$$tok" ] || { bad "Homebridge: login failed"; return; }
+          if curl -sf "http://$$PI_IP:8581/api/backup/download" -H "Authorization: Bearer $$tok" -o "$$f" && tar -tzf "$$f" >/dev/null 2>&1; then
+            prune "$$d"; stamp homebridge; ok "Homebridge ($$(du -h "$$f" | cut -f1))"
+          else rm -f "$$f"; bad "Homebridge backup"; fi
+        }
+
+        run() { truenas; pihole; homebridge; }
+
+        run # once at start, so a new setup shows up right away
+        while true; do # then every night at RUN_AT (default 02:30, before the 3 AM off-site sync)
+          at=$${RUN_AT:-02:30}
+          n() { echo "$$1" | sed 's/^0//'; } # 08 -> 8 so the shell doesn't read it as octal
+          target=$$(( $$(n "$${at%:*}") * 3600 + $$(n "$${at#*:}") * 60 ))
+          cur=$$(( $$(n "$$(date +%H)") * 3600 + $$(n "$$(date +%M)") * 60 + $$(n "$$(date +%S)") ))
+          wait=$$(( (target - cur + 86400) % 86400 )); [ "$$wait" -gt 0 ] || wait=86400
+          sleep "$$wait"; run
+        done
+    volumes:
+      - /data:/data:ro # TrueNAS's settings database (read-only)
+      - ${APPDATA}/config-backups:/backups
+      - ${APPDATA}/monitoring/textfile:/textfile # "last backup" times for Prometheus
+    command: ["sh", "-c", "printf '%s\\n' \"$$BACKUP_SCRIPT\" > /tmp/backup.sh && exec sh /tmp/backup.sh"]
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped

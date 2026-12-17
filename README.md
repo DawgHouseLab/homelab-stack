@@ -38,6 +38,7 @@ It also works on any Linux box with Docker.
 | [`tools`](stacks/tools) | What's Up Docker | Daily update check, auto-updates, one summary notification |
 | [`energy`](stacks/energy) *(optional)* | Sense exporter | Whole-home power from a Sense monitor, with time-of-use cost tracking in Grafana |
 | [`git-backup`](stacks/git-backup) *(optional)* | Git | Hourly commit of every compose file and the Homepage config to a private repo, with a check that stops passwords from being committed |
+| [`config-backup`](stacks/config-backup) *(optional)* | Alpine | Nightly copies of the TrueNAS configuration, Pi-hole and Homebridge, kept 14 days and picked up by the off-site backup |
 
 Plus [`scripts/smart-check.sh`](scripts/smart-check.sh), a daily drive-health check that only pings you when a disk looks wrong.
 
