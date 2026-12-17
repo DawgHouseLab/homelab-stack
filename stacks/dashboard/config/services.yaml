@@ -323,6 +323,17 @@
         description: NAS stats
         server: nas
         container: node-exporter
+    - Loki:
+        icon: loki.png
+        href: https://grafana.{{HOMEPAGE_VAR_DOMAIN}}/explore
+        description: Container logs (14 days)
+        server: nas
+        container: loki
+    - Alloy:
+        icon: grafana.png
+        description: Ships logs to Loki
+        server: nas
+        container: alloy
     - smartctl Exporter:
         icon: mdi-harddisk
         description: Drive health

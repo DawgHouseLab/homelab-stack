@@ -33,7 +33,7 @@ It also works on any Linux box with Docker.
 | [`media`](stacks/media) | Jellyfin, Seerr, Radarr, Sonarr, Prowlarr, qBittorrent + Gluetun, Jellystat, Recyclarr | Request → find → download (VPN only) → organize → stream, with viewing stats |
 | [`cloud`](stacks/cloud) | Nextcloud, MariaDB, Redis | A self-hosted Dropbox with phone and desktop sync |
 | [`dashboard`](stacks/dashboard) | Homepage | One page with every app, live stats, and status dots |
-| [`monitoring`](stacks/monitoring) | Prometheus, Grafana, node-exporter, cAdvisor, Pi-hole exporter, Unpoller, Uptime Kuma, smartctl-exporter, blackbox-exporter | Graphs for the NAS, containers, DNS, UniFi network and drive health; HTTPS and certificate checks; alerts when something breaks |
+| [`monitoring`](stacks/monitoring) | Prometheus, Grafana, node-exporter, cAdvisor, Pi-hole exporter, Unpoller, Uptime Kuma, smartctl-exporter, blackbox-exporter, Loki, Alloy | Graphs for the NAS, containers, DNS, UniFi network and drive health; searchable logs from every container; HTTPS and certificate checks; alerts when something breaks |
 | [`alerts`](stacks/alerts) | ntfy | Your own push notifications; every alert in the lab ends up on your phone |
 | [`tools`](stacks/tools) | What's Up Docker | Daily update check, auto-updates, one summary notification |
 | [`energy`](stacks/energy) *(optional)* | Sense exporter | Whole-home power from a Sense monitor, with time-of-use cost tracking in Grafana |
