@@ -7,7 +7,7 @@
 
 services:
   ntfy:
-    image: binwiederhier/ntfy:latest
+    image: binwiederhier/ntfy:v2.38.4
     container_name: ntfy
     command: serve
     environment:

@@ -4,11 +4,11 @@
 # Opt-outs live on each container as labels:
 #   wud.trigger.include=ntfy.phone   -> notify only, never auto-update (e.g. Gluetun)
 #   wud.tag.include=^16-alpine$      -> only follow this tag (databases: no surprise major upgrades)
-#   wud.watch.digest=true            -> needed for images that only use the :latest tag
+#   wud.watch.digest=true            -> also catch rebuilds of the same tag (needed for :latest)
 
 services:
   wud:
-    image: getwud/wud
+    image: getwud/wud:9.10.1
     container_name: wud
     ports:
       - 3002:3000
