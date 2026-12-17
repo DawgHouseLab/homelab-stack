@@ -1,0 +1,77 @@
+# Config backup (optional): every hour, commit the compose files and Homepage config to a
+# PRIVATE Git repo and push it. Your rebuild guide if the NAS ever dies.
+#
+# - .env files (where the passwords live) are never committed.
+# - If a change looks like it contains a password, nothing is committed and ntfy tells you,
+#   so you can move it into that stack's .env.
+# - Each successful push records the time for the Homepage "Lab health" card and the
+#   "Backup overdue" alert (docs/07).
+#
+# First start: the log prints a public "deploy key". Add it to the private repo on GitHub
+# (repo > Settings > Deploy keys > Add, tick "Allow write access"), then set BACKUP_REPO.
+
+services:
+  git-backup:
+    image: alpine/git:latest
+    container_name: git-backup
+    environment:
+      - TZ=${TZ}
+      - BACKUP_REPO=${BACKUP_REPO} # e.g. git@github.com:you/homelab-config.git
+      - NTFY=http://${NAS_IP}:8093/${NTFY_TOPIC}
+      - GIT_DIR=/state/repo.git # Git's own data stays out of the folders it backs up
+      - GIT_WORK_TREE=/repo
+    volumes:
+      - ${APPDATA}/git-backup:/state # deploy key + Git history
+      - ${STACKS}:/repo/stacks:ro
+      - ${APPDATA}/homepage:/repo/homepage:ro
+      - ${APPDATA}/monitoring/textfile:/textfile # "last backup" time for Prometheus
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -u
+        command -v ssh-keygen >/dev/null || apk add --no-cache openssh-keygen >/dev/null
+        KEY=/state/deploy_key
+        if [ ! -f "$$KEY" ]; then
+          ssh-keygen -q -t ed25519 -N "" -C "nas-config-backup" -f "$$KEY"
+          chmod 600 "$$KEY" # ssh refuses keys other users can read
+        fi
+        echo "=== Deploy key (add on GitHub: repo > Settings > Deploy keys, allow write) ==="
+        cat "$$KEY.pub"
+        export GIT_SSH_COMMAND="ssh -i $$KEY -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/state/known_hosts"
+
+        [ -f "$$GIT_DIR/HEAD" ] || git init -q -b main
+        git config user.name "NAS backup"
+        git config user.email "nas@localhost"
+        git config --global --add safe.directory '*'
+        mkdir -p "$$GIT_DIR/info"
+        printf '%s\n' '.env' '*.env' '**/.env' '*.bak*' 'homepage/logs/' 'homepage/*.log' > "$$GIT_DIR/info/exclude"
+
+        # A changed line like  PASSWORD=hunter2  or  API_KEY: abc  looks like a secret.
+        # A reference such as  PASSWORD=$${PASSWORD}  or  $${API_KEY:-}  does not.
+        SECRET='^\+(.*[^A-Za-z0-9_{])?[A-Za-z0-9_]*(PASSWORD|_KEY|_PASS|TOKEN|SECRET)[A-Za-z0-9_]*[=:] *[^$$ ]'
+
+        while true; do
+          if [ -z "$$BACKUP_REPO" ]; then echo "BACKUP_REPO not set yet"; sleep 300; continue; fi
+          git remote get-url origin >/dev/null 2>&1 || git remote add origin "$$BACKUP_REPO"
+          blocked=
+          git add -A
+          if git diff --cached -U0 | grep -qE "$$SECRET"; then
+            echo "Possible secret in a change - not committing"; git reset -q; blocked=1
+            wget -qO- --post-data "Config backup paused: a changed file looks like it contains a password. Move it to the stack's .env." "$$NTFY" >/dev/null 2>&1
+          elif ! git diff --cached --quiet; then
+            git commit -q -m "Auto backup $$(date '+%Y-%m-%d %H:%M')" && echo "Committed: $$(git log -1 --stat --oneline | tail -1)"
+          fi
+          if out=$$(git push -q -u origin main 2>&1); then
+            echo "Pushed $$(date '+%H:%M')"
+            if [ -z "$$blocked" ]; then
+              echo "backup_last_success_timestamp_seconds{task=\"git-config\"} $$(date +%s)" > /textfile/git_config.prom.tmp &&
+                mv /textfile/git_config.prom.tmp /textfile/git_config.prom
+            fi
+          else
+            echo "$$out" | tail -2
+          fi
+          sleep 3600
+        done
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped
