@@ -58,6 +58,17 @@ Notes:
 - The cost panels only count from when the exporter started, and they're an estimate. Fixed monthly charges and sales tax aren't included.
 - The time-of-use schedule defaults to Georgia Power's Overnight Advantage plan. Change the `TOU_*` variables for your utility.
 
+## Drive health and HTTPS checks
+
+Two small exporters in the monitoring stack feed the **Health** row at the top of Homepage and the **Drives & HTTPS** row in Grafana:
+
+- **smartctl-exporter** reads each drive's SMART data: overall health, temperature, power-on time, and bad sectors (reallocated, pending or uncorrectable). It runs privileged because it reads the drives directly. Nothing to set up.
+- **blackbox-exporter** loads each `https://` address you list in the `https` job in [`prometheus.yml`](../stacks/monitoring/prometheus.yml) once a minute. Change `yourdomain.com` to your domain and add a line per app. It records whether each one loaded, how long it took, and how many days the certificate has left. Since every app shares the wildcard certificate, the **Domain** card shows a stuck renewal long before anything breaks.
+
+This overlaps with Uptime Kuma on purpose: Kuma sends the alerts, and these put the same checks on the dashboards.
+
+The **Lab health** card's *Last backup* value needs the backup tasks to record when they finish. See [Backups](07-backups-updates.md#show-the-last-backup-on-the-dashboard).
+
 ## Uptime Kuma
 
 Grafana knows whether a container is *running*; Uptime Kuma checks whether the page actually
