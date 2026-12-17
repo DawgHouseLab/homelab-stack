@@ -7,6 +7,9 @@ fullWidth: true # use the whole screen so everything fits on one page
 
 # Group order and shape. Groups not listed here show up after these.
 layout:
+  Health:
+    style: row
+    columns: 3
   Media:
     style: row
     columns: 3
