@@ -1,6 +1,86 @@
 # Homepage cards. {{HOMEPAGE_VAR_...}} values come from the stack's .env.
 # "server: nas" + "container:" gives each card a live status dot (see docker.yaml).
 
+- Health:
+    - Lab health:
+        icon: mdi-heart-pulse
+        href: https://status.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Sites, exporters and backups
+        widget:
+          type: prometheusmetric
+          url: http://{{HOMEPAGE_VAR_NAS_IP}}:9090
+          refreshInterval: 60000
+          metrics:
+            - label: Sites up # blackbox-exporter checks (prometheus.yml "https" job)
+              query: count(probe_success{job="https"} == 1)
+              format:
+                type: number
+            - label: Exporters down
+              query: count(up == 0) or vector(0)
+              format:
+                type: number
+            - label: Last backup # written by the backup tasks (docs/07)
+              query: (time() - min(backup_last_success_timestamp_seconds)) / 3600
+              format:
+                type: number
+                suffix: " h ago"
+                options:
+                  maximumFractionDigits: 0
+    - Drives:
+        icon: mdi-harddisk
+        href: https://grafana.{{HOMEPAGE_VAR_DOMAIN}}/d/homelab/home-lab
+        description: SMART health from smartctl-exporter
+        widget:
+          type: prometheusmetric
+          url: http://{{HOMEPAGE_VAR_NAS_IP}}:9090
+          refreshInterval: 60000
+          metrics:
+            - label: Healthy
+              query: count(smartctl_device_smart_status == 1)
+              format:
+                type: number
+            - label: Hottest
+              query: max(smartctl_device_temperature{temperature_type="current"}) * 9 / 5 + 32
+              format:
+                type: number
+                suffix: " °F"
+                options:
+                  maximumFractionDigits: 0
+            - label: Bad sectors
+              query: (sum(smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable",attribute_value_type="raw"}) or vector(0)) + (sum(smartctl_device_media_errors) or vector(0))
+              format:
+                type: number
+            - label: Power-on
+              query: max(smartctl_device_power_on_seconds) / 86400
+              format:
+                type: number
+                suffix: " days"
+                options:
+                  maximumFractionDigits: 0
+    - Domain:
+        icon: cloudflare.png
+        href: https://dash.cloudflare.com/?to=/:account/{{HOMEPAGE_VAR_DOMAIN}}/dns/records
+        description: HTTPS certificate and response time
+        widget:
+          type: prometheusmetric
+          url: http://{{HOMEPAGE_VAR_NAS_IP}}:9090
+          refreshInterval: 300000
+          metrics:
+            - label: Cert left
+              query: min((probe_ssl_earliest_cert_expiry{job="https"} - time()) / 86400)
+              format:
+                type: number
+                suffix: " days"
+                options:
+                  maximumFractionDigits: 0
+            - label: Response
+              query: avg(probe_duration_seconds{job="https"}) * 1000
+              format:
+                type: number
+                suffix: " ms"
+                options:
+                  maximumFractionDigits: 0
+
 - Media:
     - Jellyfin:
         icon: jellyfin.png
@@ -211,6 +291,14 @@
                 suffix: " kWh"
                 options:
                   maximumFractionDigits: 1
+            - label: Cost 24h
+              query: sum(increase(sense_cost_dollars_total[24h]))
+              format:
+                type: number
+                prefix: "$"
+                options:
+                  minimumFractionDigits: 2
+                  maximumFractionDigits: 2
             - label: Rate
               query: sense_price_per_kwh * 100
               format:
@@ -235,6 +323,16 @@
         description: NAS stats
         server: nas
         container: node-exporter
+    - smartctl Exporter:
+        icon: mdi-harddisk
+        description: Drive health
+        server: nas
+        container: smartctl-exporter
+    - Blackbox Exporter:
+        icon: prometheus.png
+        description: HTTPS checks
+        server: nas
+        container: blackbox-exporter
     - Pi-hole Exporter:
         icon: pi-hole.png
         description: DNS stats
