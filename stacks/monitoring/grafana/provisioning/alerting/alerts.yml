@@ -1,0 +1,255 @@
+# Grafana alerting, provisioned from files: the ntfy contact point, where alerts go, and the rules.
+# Loaded when Grafana starts. Edit here (not in the Grafana UI) and restart Grafana to apply.
+#
+# NTFY_URL comes from the monitoring stack's .env (see compose.yaml).
+# In this file "$$" means a literal "$": Grafana replaces $NAME with environment variables,
+# so the alert templates below write $$labels / $$values.
+#
+# Numbers are tuned for a 2-bay/4-bay NAS: change the thresholds (900 GB free, 85 C...) to suit yours.
+
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: Phone (ntfy)
+    receivers:
+      - uid: ntfy-phone
+        type: webhook
+        settings:
+          url: ${NTFY_URL}?template=grafana # ntfy formats Grafana alerts nicely
+          httpMethod: POST
+          title: '{{ if eq .Status "resolved" }}Resolved: {{ end }}{{ .CommonLabels.alertname }}'
+          message: |
+            {{ range .Alerts }}{{ if .Annotations.summary }}{{ .Annotations.summary }}{{ else }}{{ .Labels.alertname }}{{ end }}
+            {{ end }}
+
+policies:
+  - orgId: 1
+    receiver: Phone (ntfy)
+    group_by: ["grafana_folder", "alertname"]
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 12h # a still-firing alert pings again twice a day
+
+groups:
+  - orgId: 1
+    name: Home Lab
+    folder: Home Lab Alerts
+    interval: 1m
+    rules:
+      - uid: container-stopped
+        title: Container stopped
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: "count by (name) (max_over_time(container_last_seen{name!=\"\"}[6h])) unless count by (name) (container_last_seen{name!=\"\"})"
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+        for: 3m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "{{ $$labels.name }} has stopped"
+      - uid: container-crashloop
+        title: Container restarting
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: "sum by (name) (changes(container_start_time_seconds{name!=\"\"}[15m]))"
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [2] }
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "{{ $$labels.name }} restarted {{ $$values.A.Value }} times in 15 minutes"
+      - uid: nas-exporter-down
+        title: NAS stats not reporting
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: "up{job=\"nas\"}"
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        for: 5m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: "Prometheus cannot reach node-exporter on the NAS"
+      - uid: nas-pool-health
+        title: ZFS pool problem
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: "sum by (zpool) (node_zfs_zpool_state{state!=\"online\"})"
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Pool {{ $$labels.zpool }} is not healthy - check TrueNAS now"
+      - uid: nas-pool-full
+        title: Pool almost full
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: "node_filesystem_avail_bytes{job=\"nas\",mountpoint=\"/mnt/tank\"} / 1e9"
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [900] }
+        for: 15m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Pool tank has only {{ humanize $$values.A.Value }} GB free"
+      - uid: nas-cpu-hot
+        title: CPU running hot
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: "max(node_hwmon_temp_celsius{job=\"nas\",chip=~\".*coretemp.*|.*k10temp.*\"}) or max(node_hwmon_temp_celsius{job=\"nas\"})"
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [85] }
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "CPU at {{ $$values.A.Value }} C for 10+ minutes"
+      - uid: pi-offline
+        title: Raspberry Pi offline
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: "up{job=\"pi\"}"
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        for: 3m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: "The Raspberry Pi is not responding - Pi-hole (DNS) is probably down too"
+      - uid: net-unifi-stats-down
+        title: UniFi stats not reporting
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: "up{job=\"unifi\"}"
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        for: 10m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: "Unpoller cannot read stats from the UniFi gateway"
+      - uid: backup-overdue
+        title: Backup overdue
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: "(time() - backup_last_success_timestamp_seconds) / 3600"
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [30] }
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "The {{ $$labels.task }} backup last succeeded {{ humanize $$values.A.Value }} hours ago (it should run at least daily)"

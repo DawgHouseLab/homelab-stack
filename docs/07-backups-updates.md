@@ -5,7 +5,7 @@
 | What | How | Where |
 |---|---|---|
 | App settings (`tank/apps`) | TrueNAS **Cloud Sync**, nightly, *snapshot mode* on | Dropbox / B2 / any rclone remote |
-| Compose files (`tank/stacks`) | Separate Cloud Sync task (snapshot mode wants one dataset per task) + this Git repo | Cloud + GitHub |
+| Compose files (`tank/stacks`) | Separate Cloud Sync task (snapshot mode wants one dataset per task) + the `git-backup` stack | Cloud + GitHub |
 | Personal files (`tank/files`) | Snapshots + Nextcloud | (add an off-site copy) |
 | Media | Not backed up | Can be re-downloaded |
 
@@ -14,7 +14,11 @@ Tips from experience:
   fail with "hashes differ".
 - **Exclude** big, rebuildable data from the apps backup: `jellyfin/cache/**`, `monitoring/prometheus/**`.
 - Keep the compose files in Git (a private repo for your real config, with `.env` files
-  ignored). It's your rebuild guide if the NAS ever dies.
+  ignored). It's your rebuild guide if the NAS ever dies. The optional
+  [`git-backup`](../stacks/git-backup) stack does this every hour on its own: create a private
+  repo, start the stack, add the deploy key it prints to the repo (with write access), then set
+  `BACKUP_REPO`. It records its own "last backup" time, so it shows up on the dashboard
+  and in the **Backup overdue** alert with no post-script.
 
 ## Show the last backup on the dashboard
 

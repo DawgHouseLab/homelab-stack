@@ -31,19 +31,27 @@ The `monitoring` stack provisions the Prometheus data source and the **Home Lab*
 
 **Raspberry Pi stats**: `sudo apt install prometheus-node-exporter` on the Pi.
 
-### Alert rules worth having
+### Alerts to your phone
 
-Alerting → Contact points → **Webhook** to `http://NAS_IP:8093/your-topic?template=grafana`
-(ntfy formats Grafana alerts nicely). Then rules like:
+Grafana's alerts come set up from [`grafana/provisioning/alerting/alerts.yml`](../stacks/monitoring/grafana/provisioning/alerting/alerts.yml):
+a **Phone (ntfy)** contact point and these rules. Set `NAS_IP` and `NTFY_TOPIC` in the monitoring stack's `.env` and they work on first start.
 
-| Alert | Query (PromQL) | For |
+| Alert | Fires when | For |
 |---|---|---|
-| Container stopped | `time() - container_last_seen{name!=""} > 120` | 5m |
-| Pool filling up | `node_filesystem_avail_bytes{job="nas",mountpoint="/mnt/tank"} / node_filesystem_size_bytes{job="nas",mountpoint="/mnt/tank"} < 0.15` | 30m |
-| NAS running hot | `max(node_hwmon_temp_celsius{job="nas"}) > 80` | 10m |
-| Pi offline | `up{job="pi"} < 1` | 3m |
-| UniFi stats missing | `up{job="unifi"} < 1` (No data → Alerting) | 10m |
-| High memory | RAM query from the dashboard `> 90` | 15m |
+| Container stopped | a container that ran in the last 6 hours is gone | 3m |
+| Container restarting | a container restarted more than twice in 15 minutes | 1m |
+| NAS stats not reporting | Prometheus can't reach node-exporter | 5m |
+| ZFS pool problem | a pool isn't ONLINE (degraded, faulted...) | 1m |
+| Pool almost full | less than 900 GB free on `/mnt/tank` | 15m |
+| CPU running hot | above 85 °C | 10m |
+| Raspberry Pi offline | the Pi's node-exporter doesn't answer | 3m |
+| UniFi stats not reporting | Unpoller can't read the gateway | 10m |
+| Backup overdue | a backup hasn't succeeded in 30 hours ([docs/07](07-backups-updates.md#show-the-last-backup-on-the-dashboard)) | 10m |
+
+Change a threshold or add a rule in that file, then restart Grafana. Rules provisioned from a file can't be edited in the Grafana UI, which keeps the file the one place they live.
+If you already made alert rules in the UI, delete those first so you don't end up with two of each.
+
+Drive health (SMART) alerts come from the daily [`scripts/smart-check.sh`](../scripts/smart-check.sh) cron job instead, so a failing drive pings you once a day, not every few minutes.
 
 ## Home energy (optional, needs a Sense monitor)
 
