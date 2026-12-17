@@ -10,7 +10,7 @@
 
 services:
   config-backup:
-    image: alpine:latest
+    image: alpine:3.25
     container_name: config-backup
     init: true # lets the container stop cleanly
     environment:

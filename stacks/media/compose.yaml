@@ -13,7 +13,7 @@
 services:
   # ---------- Media server ----------
   jellyfin:
-    image: lscr.io/linuxserver/jellyfin:latest
+    image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls64
     container_name: jellyfin
     environment:
       - PUID=${PUID}
@@ -31,7 +31,7 @@ services:
 
   # ---------- Indexers: search sources for Radarr and Sonarr ----------
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:latest
+    image: lscr.io/linuxserver/prowlarr:3.1.0
     container_name: prowlarr
     environment:
       - PUID=${PUID}
@@ -45,7 +45,7 @@ services:
 
   # ---------- Movies ----------
   radarr:
-    image: lscr.io/linuxserver/radarr:latest
+    image: lscr.io/linuxserver/radarr:7.0.3
     container_name: radarr
     environment:
       - PUID=${PUID}
@@ -60,7 +60,7 @@ services:
 
   # ---------- TV ----------
   sonarr:
-    image: lscr.io/linuxserver/sonarr:latest
+    image: lscr.io/linuxserver/sonarr:4.0.20
     container_name: sonarr
     environment:
       - PUID=${PUID}
@@ -75,7 +75,7 @@ services:
 
   # ---------- Request page (log in with your Jellyfin account) ----------
   seerr:
-    image: ghcr.io/seerr-team/seerr:latest
+    image: ghcr.io/seerr-team/seerr:v3.5.2
     container_name: seerr
     init: true
     environment:
@@ -101,7 +101,7 @@ services:
     restart: unless-stopped
 
   jellystat:
-    image: cyfershepard/jellystat:latest
+    image: cyfershepard/jellystat:1.1.12
     container_name: jellystat
     depends_on:
       - jellystat-db
@@ -122,7 +122,7 @@ services:
 
   # ---------- VPN tunnel (Mullvad over WireGuard; any Gluetun provider works) ----------
   gluetun:
-    image: qmcgaw/gluetun:latest
+    image: qmcgaw/gluetun:v3.41.3
     container_name: gluetun
     cap_add:
       - NET_ADMIN
@@ -149,7 +149,7 @@ services:
 
   # ---------- Torrent client: only ever uses Gluetun's connection ----------
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:latest
+    image: lscr.io/linuxserver/qbittorrent:5.3.1
     container_name: qbittorrent
     network_mode: service:gluetun
     depends_on:
@@ -169,7 +169,7 @@ services:
 
   # ---------- Quality profiles synced from TRaSH Guides ----------
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr:latest
+    image: ghcr.io/recyclarr/recyclarr:9.1.0
     container_name: recyclarr
     user: ${PUID}:${PGID}
     environment:

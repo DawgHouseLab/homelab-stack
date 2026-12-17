@@ -51,11 +51,22 @@ Use your own `APPDATA` path if it isn't `/mnt/tank/apps`. The post-script only r
 
 ## Updates
 
-**What's Up Docker** (`tools` stack) checks daily at 9 AM, updates containers, keeps the old
-image for rollback, and sends one ntfy message listing what changed.
+Every image in this repo is **pinned to a version** (for example `grafana/grafana:13.4.0`), so anyone
+copying the template gets the exact versions that were tested together.
+
+**In the repo: Renovate.** The [Renovate](https://github.com/apps/renovate) GitHub app reads
+[`renovate.json`](../renovate.json) and, once a week, opens one pull request per stack with newer
+versions. CI checks each one before it's merged. Databases (MariaDB, Postgres, Redis) and Python
+never get major-version PRs: upgrade those by hand after reading their release notes.
+The **Dependency Dashboard** issue lists everything pending.
+
+**On your NAS: What's Up Docker** (`tools` stack) checks daily at 9 AM, updates containers to newer
+versions of the tag they're on, keeps the old image for rollback, and sends one ntfy message listing
+what changed. You can use pinned versions and let WUD move them forward, or switch your own copy to
+`:latest` if you'd rather not think about it.
 
 Labels control it per container:
-- `wud.watch.digest=true`: needed for `:latest` images
+- `wud.watch.digest=true`: also catch rebuilds of the same tag (needed if you use `:latest`)
 - `wud.tag.include=^16-alpine$`: databases stay on their major version
 - `wud.trigger.include=ntfy.phone`: notify only. Used for Gluetun, so you update it from
   Dockge and qBittorrent gets recreated along with it

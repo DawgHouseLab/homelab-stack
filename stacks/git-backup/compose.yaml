@@ -12,7 +12,7 @@
 
 services:
   git-backup:
-    image: alpine/git:latest
+    image: alpine/git:v2.56.1
     container_name: git-backup
     environment:
       - TZ=${TZ}
