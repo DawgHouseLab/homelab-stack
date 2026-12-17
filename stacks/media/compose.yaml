@@ -14,6 +14,9 @@ services:
   # ---------- Media server ----------
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls64
+    labels:
+      - 'wud.tag.include=^\d+\.\d+ubu\d+-ls\d+$' # only real Jellyfin builds
+      - 'wud.tag.transform=^(\d+)\.(\d+)ubu\d+-ls(\d+)$ => $1.$2.$3' # compare 12.4ubu2604-ls64 as 12.4.64
     container_name: jellyfin
     environment:
       - PUID=${PUID}
@@ -96,8 +99,8 @@ services:
     volumes:
       - ${APPDATA}/jellystat/db:/var/lib/postgresql/data
     labels:
+      - wud.trigger.exclude=docker.local # notify only; update this one by hand
       - wud.tag.include=^16-alpine$ # never jump database major versions on its own
-      - wud.watch.digest=true
     restart: unless-stopped
 
   jellystat:
@@ -116,8 +119,6 @@ services:
       - 3001:3000 # 3000 is used by Grafana
     volumes:
       - ${APPDATA}/jellystat/backup:/app/backend/backup-data
-    labels:
-      - wud.watch.digest=true
     restart: unless-stopped
 
   # ---------- VPN tunnel (Mullvad over WireGuard; any Gluetun provider works) ----------
@@ -142,7 +143,6 @@ services:
     volumes:
       - ${APPDATA}/gluetun:/gluetun
     labels:
-      - wud.watch.digest=true
       # Notify only - update from Dockge so qBittorrent gets recreated with it
       - wud.trigger.include=ntfy.phone
     restart: unless-stopped
@@ -150,6 +150,8 @@ services:
   # ---------- Torrent client: only ever uses Gluetun's connection ----------
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:5.3.1
+    labels:
+      - 'wud.tag.exclude=^(1[4-9]|20)\.' # old 14-20 tags from before linuxserver used qBittorrent's own versions
     container_name: qbittorrent
     network_mode: service:gluetun
     depends_on:

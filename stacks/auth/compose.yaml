@@ -104,5 +104,5 @@ services:
     volumes:
       - ${APPDATA}/authelia:/config # users, passkeys, sessions, secrets
     labels:
-      - wud.watch.digest=true
+      - wud.trigger.exclude=docker.local # notify only; update this one by hand
     restart: unless-stopped
