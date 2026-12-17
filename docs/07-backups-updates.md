@@ -60,15 +60,23 @@ versions. CI checks each one before it's merged. Databases (MariaDB, Postgres, R
 never get major-version PRs: upgrade those by hand after reading their release notes.
 The **Dependency Dashboard** issue lists everything pending.
 
-**On your NAS: What's Up Docker** (`tools` stack) checks daily at 9 AM, updates containers to newer
-versions of the tag they're on, keeps the old image for rollback, and sends one ntfy message listing
-what changed. You can use pinned versions and let WUD move them forward, or switch your own copy to
-`:latest` if you'd rather not think about it.
+**On your NAS: What's Up Docker** (`tools` stack) checks daily at 9 AM. It **installs patch and minor
+releases on its own** (for example 13.4.0 → 13.4.1 or 13.5.0), keeps the old image for rollback, and
+sends one ntfy message listing what changed. **Major releases only notify you**, because those are the
+ones that change how an app works (WUD 8 → 9 changed its whole login, for example). Update those from
+Dockge after reading the release notes. Keep versions pinned on your NAS too: with `:latest`, WUD can't
+tell a small update from a big one.
 
 Labels control it per container:
-- `wud.watch.digest=true`: also catch rebuilds of the same tag (needed if you use `:latest`)
-- `wud.tag.include=^16-alpine$`: databases stay on their major version
-- `wud.trigger.include=ntfy.phone`: notify only. Used for Gluetun, so you update it from
-  Dockge and qBittorrent gets recreated along with it
+- `wud.trigger.exclude=docker.local`: never auto-update, just notify. Used for the pieces you'd need to
+  fix anything else (WUD, NPM, Tailscale, Authelia) and for databases and Nextcloud, whose upgrades
+  are worth doing by hand
+- `wud.trigger.include=ntfy.phone`: notify only. Used for Gluetun, so you update it from Dockge and
+  qBittorrent gets recreated along with it
+- `wud.tag.include` / `wud.tag.transform`: teach WUD unusual tags, like Jellyfin's `12.4ubu2604-ls64`
+- `wud.tag.exclude`: skip misleading old tags (qBittorrent's 14–20 series)
+
+If an auto-update does break something, Uptime Kuma notices within a minute. Roll back by putting the
+previous version in the stack's `compose.yaml` and clicking **Deploy**.
 
 Unused images are cleaned weekly with a TrueNAS cron job: `docker image prune -af --filter "until=168h"`.

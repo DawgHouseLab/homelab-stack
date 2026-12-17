@@ -1,10 +1,11 @@
-# What's Up Docker (WUD): checks every container for updates once a day,
-# auto-updates them (old images kept for quick rollback), and sends one ntfy summary.
+# What's Up Docker (WUD): checks every container for updates once a day, auto-installs
+# patch and minor releases (old images kept for quick rollback), notifies you about major ones,
+# and sends one ntfy summary.
 #
 # Opt-outs live on each container as labels:
-#   wud.trigger.include=ntfy.phone   -> notify only, never auto-update (e.g. Gluetun)
+#   wud.trigger.exclude=docker.local -> never auto-update, just notify (WUD, NPM, Tailscale, Authelia, databases)
+#   wud.trigger.include=ntfy.phone   -> notify only (Gluetun: update from Dockge so qBittorrent comes along)
 #   wud.tag.include=^16-alpine$      -> only follow this tag (databases: no surprise major upgrades)
-#   wud.watch.digest=true            -> also catch rebuilds of the same tag (needed for :latest)
 
 services:
   wud:
@@ -20,13 +21,15 @@ services:
       - WUD_WATCHER_LOCAL_CRON=0 9 * * * # daily at 9 AM
       # Auto-update containers when a new version appears
       - WUD_TRIGGER_DOCKER_LOCAL_PRUNE=false # keep the old image so you can roll back
+      - WUD_TRIGGER_DOCKER_LOCAL_THRESHOLD=minor # auto-install patch and minor releases only; majors just notify
       # Phone alerts via ntfy: one message per daily check listing what updated
       - WUD_TRIGGER_NTFY_PHONE_URL=http://${NAS_IP}:8093
       - WUD_TRIGGER_NTFY_PHONE_TOPIC=${NTFY_TOPIC}
       - WUD_TRIGGER_NTFY_PHONE_MODE=batch
+      - WUD_TRIGGER_NTFY_PHONE_THRESHOLD=major # notify on real version updates, not image rebuilds
       # Login for the WUD web page
       - WUD_AUTH_BASIC_ADMIN_USER=${WUD_ADMIN_USER}
       - WUD_AUTH_BASIC_ADMIN_HASH=${WUD_ADMIN_HASH}
     labels:
-      - wud.watch.digest=true
+      - wud.trigger.exclude=docker.local # notify only; update this one by hand
     restart: unless-stopped

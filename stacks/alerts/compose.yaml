@@ -21,6 +21,4 @@ services:
       - 8093:80
     volumes:
       - ${APPDATA}/ntfy/cache:/var/cache/ntfy
-    labels:
-      - wud.watch.digest=true
     restart: unless-stopped

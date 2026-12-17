@@ -72,6 +72,4 @@ services:
           fi
           sleep 3600
         done
-    labels:
-      - wud.watch.digest=true
     restart: unless-stopped

@@ -6,6 +6,8 @@
 services:
   sense-exporter:
     image: python:3.13-slim
+    labels:
+      - wud.trigger.exclude=docker.local # notify only; update this one by hand
     container_name: sense-exporter
     restart: unless-stopped
     init: true # lets the container stop cleanly

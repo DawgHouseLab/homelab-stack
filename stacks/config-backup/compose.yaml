@@ -86,6 +86,4 @@ services:
       - ${APPDATA}/config-backups:/backups
       - ${APPDATA}/monitoring/textfile:/textfile # "last backup" times for Prometheus
     command: ["sh", "-c", "printf '%s\\n' \"$$BACKUP_SCRIPT\" > /tmp/backup.sh && exec sh /tmp/backup.sh"]
-    labels:
-      - wud.watch.digest=true
     restart: unless-stopped

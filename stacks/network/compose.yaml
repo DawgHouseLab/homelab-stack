@@ -24,7 +24,7 @@ services:
     volumes:
       - ${APPDATA}/tailscale:/var/lib/tailscale
     labels:
-      - wud.watch.digest=true # let WUD see updates to this :latest image
+      - wud.trigger.exclude=docker.local # notify only; update this one by hand
     restart: unless-stopped
 
   npm:
@@ -41,5 +41,5 @@ services:
       - ${APPDATA}/npm/letsencrypt:/etc/letsencrypt
       - ./snippets:/snippets:ro # Authelia sign-in snippets (optional, see stacks/auth)
     labels:
-      - wud.watch.digest=true
+      - wud.trigger.exclude=docker.local # notify only; update this one by hand
     restart: unless-stopped
