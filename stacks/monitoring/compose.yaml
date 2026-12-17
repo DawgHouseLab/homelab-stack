@@ -2,6 +2,7 @@
 #   Prometheus collects numbers -> Grafana graphs them and sends alerts (to ntfy)
 #   node-exporter = NAS stats, cAdvisor = per-container stats, pihole-exporter = DNS stats,
 #   Unpoller = UniFi network stats, Uptime Kuma = "does each web page actually load?" + cert expiry
+#   smartctl-exporter = drive health (SMART), blackbox-exporter = HTTPS checks + cert days left
 #
 # Files next to this compose.yaml (relative paths): prometheus.yml and grafana/
 
@@ -26,11 +27,13 @@ services:
   node-exporter:
     image: prom/node-exporter:latest
     container_name: node-exporter
+    user: "0" # reads the backup timestamp files (see docs/07)
     pid: host
     network_mode: host # sees the NAS's real network port
     command:
       - --path.rootfs=/host
       - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker|mnt/.ix-apps/docker)($|/)
+      - --collector.textfile.directory=/host${APPDATA}/monitoring/textfile # "last backup" times (docs/07)
     volumes:
       - /:/host:ro,rslave
     labels:
@@ -119,6 +122,24 @@ services:
       - 3004:3001
     volumes:
       - ${APPDATA}/uptime-kuma:/app/data
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  smartctl-exporter:
+    # drive health: SMART status, temperature, power-on time, bad sectors
+    image: prometheuscommunity/smartctl-exporter:latest
+    container_name: smartctl-exporter
+    privileged: true # needs to read the drives directly
+    user: root
+    labels:
+      - wud.watch.digest=true
+    restart: unless-stopped
+
+  blackbox-exporter:
+    # checks that each https://<app>.<your domain> loads, and how many days its certificate has left
+    image: prom/blackbox-exporter:latest
+    container_name: blackbox-exporter
     labels:
       - wud.watch.digest=true
     restart: unless-stopped
