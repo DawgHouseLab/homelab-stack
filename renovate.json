@@ -1,30 +1,102 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "Keeps the pinned image versions in stacks/*/compose.yaml current: one weekly PR per stack, checked by CI.",
-  "extends": ["config:recommended", "schedule:weekly", ":dependencyDashboard"],
-  "labels": ["dependencies"],
+  "extends": [
+    "config:recommended",
+    "schedule:weekly",
+    ":dependencyDashboard"
+  ],
+  "labels": [
+    "dependencies"
+  ],
   "prConcurrentLimit": 10,
   "packageRules": [
-    { "matchFileNames": ["stacks/alerts/**"], "groupName": "alerts stack" },
-    { "matchFileNames": ["stacks/cloud/**"], "groupName": "cloud stack" },
-    { "matchFileNames": ["stacks/config-backup/**"], "groupName": "config-backup stack" },
-    { "matchFileNames": ["stacks/dashboard/**"], "groupName": "dashboard stack" },
-    { "matchFileNames": ["stacks/energy/**"], "groupName": "energy stack" },
-    { "matchFileNames": ["stacks/git-backup/**"], "groupName": "git-backup stack" },
-    { "matchFileNames": ["stacks/media/**"], "groupName": "media stack" },
-    { "matchFileNames": ["stacks/monitoring/**"], "groupName": "monitoring stack" },
-    { "matchFileNames": ["stacks/network/**"], "groupName": "network stack" },
-    { "matchFileNames": ["stacks/tools/**"], "groupName": "tools stack" },
+    {
+      "matchFileNames": [
+        "stacks/alerts/**"
+      ],
+      "groupName": "alerts stack"
+    },
+    {
+      "matchFileNames": [
+        "stacks/cloud/**"
+      ],
+      "groupName": "cloud stack"
+    },
+    {
+      "matchFileNames": [
+        "stacks/config-backup/**"
+      ],
+      "groupName": "config-backup stack"
+    },
+    {
+      "matchFileNames": [
+        "stacks/dashboard/**"
+      ],
+      "groupName": "dashboard stack"
+    },
+    {
+      "matchFileNames": [
+        "stacks/energy/**"
+      ],
+      "groupName": "energy stack"
+    },
+    {
+      "matchFileNames": [
+        "stacks/git-backup/**"
+      ],
+      "groupName": "git-backup stack"
+    },
+    {
+      "matchFileNames": [
+        "stacks/media/**"
+      ],
+      "groupName": "media stack"
+    },
+    {
+      "matchFileNames": [
+        "stacks/monitoring/**"
+      ],
+      "groupName": "monitoring stack"
+    },
+    {
+      "matchFileNames": [
+        "stacks/network/**"
+      ],
+      "groupName": "network stack"
+    },
+    {
+      "matchFileNames": [
+        "stacks/tools/**"
+      ],
+      "groupName": "tools stack"
+    },
     {
       "description": "Databases and the Python runtime stay on their major version; upgrade those by hand",
-      "matchPackageNames": ["mariadb", "postgres", "redis", "python"],
-      "matchUpdateTypes": ["major"],
+      "matchPackageNames": [
+        "mariadb",
+        "postgres",
+        "redis",
+        "python"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
       "enabled": false
     },
     {
       "description": "linuxserver/jellyfin tags look like 12.4ubu2604-ls64",
-      "matchPackageNames": ["lscr.io/linuxserver/jellyfin"],
+      "matchPackageNames": [
+        "lscr.io/linuxserver/jellyfin"
+      ],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)ubu(?<compatibility>\\d+)-ls(?<patch>\\d+)$"
+    },
+    {
+      "description": "linuxserver/qbittorrent has old 14.x-20.x tags from before it used qBittorrent's own version numbers; ignore them",
+      "matchPackageNames": [
+        "lscr.io/linuxserver/qbittorrent"
+      ],
+      "allowedVersions": "<14"
     }
   ]
 }
