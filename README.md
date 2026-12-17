@@ -76,6 +76,8 @@ Key ideas:
 
 ## Getting started
 
+**New here? Start with the [quick-start checklist](docs/00-quick-start.md):** what you need, the order to deploy the stacks in, and a check after each one.
+
 1. **[TrueNAS + Docker basics](docs/01-truenas-setup.md)**: datasets, the apps user, Dockge
 2. **[DNS, domain and HTTPS](docs/02-dns-and-https.md)**: Pi-hole, a Cloudflare domain, the wildcard certificate
 3. **[Remote access](docs/03-remote-access.md)**: Tailscale, split DNS, phone On Demand
@@ -104,7 +106,7 @@ paste the compose file, paste your filled-in `.env`, then click **Deploy**.
 
 ## Roadmap
 
-Next up is **v1.1**: a backup Pi-hole with automatic sync, HTTPS on every name, Grafana alert rules as code, an optional config-backup stack and a quick-start checklist. Follow along on the [v1.1 milestone](https://github.com/DawgHouseLab/homelab-stack/milestone/1) or the [open issues](https://github.com/DawgHouseLab/homelab-stack/issues). Ideas and suggestions are welcome.
+**v1.1** is out: single sign-on with passkeys, centralized logs, config and Git backups, alerts as code and Renovate (see the [changelog](CHANGELOG.md)). Next up is **v1.2**: a backup Pi-hole with automatic sync, a Grafana wall screen and more. Follow along on the [v1.2 milestone](https://github.com/DawgHouseLab/homelab-stack/milestone/2) or the [open issues](https://github.com/DawgHouseLab/homelab-stack/issues). Ideas and suggestions are welcome.
 
 ## Disclaimer
 
