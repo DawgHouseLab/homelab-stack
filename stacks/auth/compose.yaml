@@ -32,6 +32,14 @@ services:
         theme: dark
         server:
           address: tcp://0.0.0.0:9091
+          endpoints:
+            authz:
+              auth-request:
+                implementation: AuthRequest
+                # Only the session cookie counts as signed in. Otherwise Authelia also reads
+                # "Authorization: Basic" headers and blocks apps (like WUD) that use their own Basic-auth login.
+                authn_strategies:
+                  - name: CookieSession
         log:
           level: info
         authentication_backend:
