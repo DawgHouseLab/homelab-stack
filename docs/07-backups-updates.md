@@ -16,6 +16,19 @@ Tips from experience:
 - Keep the compose files in Git (a private repo for your real config, with `.env` files
   ignored). It's your rebuild guide if the NAS ever dies.
 
+## Show the last backup on the dashboard
+
+Homepage's **Lab health** card shows how long ago the oldest backup last succeeded. Each backup task writes the time to a small file when it finishes, and node-exporter passes it to Prometheus.
+
+In TrueNAS, edit each Cloud Sync task, open **Advanced Options**, and paste this into **Post-script**. Change the task name on the `echo` line (`dropbox-apps`, `dropbox-stacks`, ...) and the file name so each task has its own:
+
+```sh
+D=/mnt/tank/apps/monitoring/textfile; mkdir -p $D
+echo "backup_last_success_timestamp_seconds{task=\"dropbox-apps\"} $(date +%s)" > $D/dropbox_apps.prom.tmp && mv $D/dropbox_apps.prom.tmp $D/dropbox_apps.prom
+```
+
+Use your own `APPDATA` path if it isn't `/mnt/tank/apps`. The post-script only runs when the sync succeeds, so a failing task stops updating its time, and the card turns into a growing number of hours. Any other backup job (a Git push, a script) can write a file the same way.
+
 ## Updates
 
 **What's Up Docker** (`tools` stack) checks daily at 9 AM, updates containers, keeps the old
