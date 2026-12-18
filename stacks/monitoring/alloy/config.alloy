@@ -29,3 +29,39 @@ loki.write "local" {
     url = "http://loki:3100/loki/api/v1/push"
   }
 }
+
+// ---------------------------------------------------------------------------
+// UniFi security events (optional). In UniFi Network: Settings > CyberSecure >
+// Traffic Logging > Activity Logging (Syslog) > SIEM Server, pointed at
+// NAS_IP port 1514. UniFi sends Common Event Format (CEF) lines over UDP:
+// intrusion prevention, honeypot and firewall events, admin sign-ins, and more.
+// CEF isn't standard syslog, so this listener takes each line as-is ("raw"),
+// which Alloy marks experimental (hence --stability.level in compose.yaml).
+// ---------------------------------------------------------------------------
+loki.source.syslog "unifi" {
+  listener {
+    address       = "0.0.0.0:1514"
+    protocol      = "udp"
+    syslog_format = "raw"
+    labels        = { job = "unifi" }
+  }
+  forward_to = [loki.process.unifi.receiver]
+}
+
+// Pull a few low-cardinality labels out of each CEF line, for example:
+// CEF:0|Ubiquiti|UniFi Network|9.4.19|201|Threat Detected and Blocked|7|proto=TCP src=... UNIFIcategory=Security UNIFIsubCategory=Intrusion Prevention
+loki.process "unifi" {
+  stage.regex {
+    expression = "CEF:\\d+\\|[^|]*\\|[^|]*\\|[^|]*\\|[^|]*\\|[^|]*\\|(?P<severity>[^|]*)\\|"
+  }
+  stage.regex {
+    expression = "UNIFIcategory=(?P<category>.*?)(?:\\s+\\w+=|$)"
+  }
+  stage.regex {
+    expression = "UNIFIsubCategory=(?P<subcategory>.*?)(?:\\s+\\w+=|$)"
+  }
+  stage.labels {
+    values = { severity = "", category = "", subcategory = "" }
+  }
+  forward_to = [loki.write.local.receiver]
+}

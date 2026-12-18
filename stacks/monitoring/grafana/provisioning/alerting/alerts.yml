@@ -253,3 +253,54 @@ groups:
         execErrState: Error
         annotations:
           summary: "The {{ $$labels.task }} backup last succeeded {{ humanize $$values.A.Value }} hours ago (it should run at least daily)"
+      # UniFi security events (optional; needs the UniFi SIEM export, see alloy/config.alloy).
+      # Blocked attacks from the internet are normal background noise, so they only go on the
+      # UniFi Security dashboard. These two alert only on signs of trouble inside the network.
+      - uid: unifi-honeypot
+        title: UniFi honeypot triggered
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: loki
+            model:
+              refId: A
+              expr: 'sum(count_over_time({job="unifi", subcategory="Honeypot"} [5m]))'
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+        for: 0s
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: "Something on the home network touched the UniFi honeypot. A device may be scanning the network: check the UniFi Security dashboard"
+      - uid: unifi-ips-internal-source
+        title: Threat blocked from a home device
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: loki
+            model:
+              refId: A
+              expr: 'sum(count_over_time({job="unifi", subcategory="Intrusion Prevention"} |~ "src=(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)" [5m]))'
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+        for: 0s
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: "UniFi blocked a threat coming from a device on the home network. Check the UniFi Security dashboard for which one"
