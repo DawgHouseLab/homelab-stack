@@ -149,14 +149,17 @@ services:
     restart: unless-stopped
 
   alloy:
-    # reads each container's logs from Docker and ships them to Loki (alloy/config.alloy)
+    # reads each container's logs from Docker, and UniFi's security events, and ships them to Loki (alloy/config.alloy)
     image: grafana/alloy:v1.23.0
     container_name: alloy
     command:
       - run
       - --server.http.listen-addr=0.0.0.0:12345
       - --storage.path=/var/lib/alloy/data
+      - --stability.level=experimental # only for the raw syslog listener that takes UniFi's CEF events
       - /etc/alloy/config.alloy
+    ports:
+      - 1514:1514/udp # UniFi SIEM / syslog events (optional, see alloy/config.alloy)
     volumes:
       - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro

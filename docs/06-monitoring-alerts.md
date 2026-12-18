@@ -87,6 +87,33 @@ Every container's output (what you'd see in Dockge's log pane) is collected by *
 
 On first start Alloy reads each container's existing log history, so expect a burst for a few minutes; Loki's ingest limit is raised to allow for it. Loki and Alloy use about 250 MB of RAM together.
 
+## UniFi security events (optional, needs a UniFi gateway)
+
+UniFi gateways can send their security log to a SIEM: intrusion prevention (IPS) blocks, honeypot hits,
+firewall blocks, admin sign-ins and more, in Common Event Format (CEF). Alloy already runs for container
+logs, so it can collect these too, and the **UniFi Security** dashboard shows them:
+
+- threats blocked, honeypot hits, logged firewall blocks and admin sign-ins, for any time range
+- security events over time, by type
+- the top source addresses, target ports and event types
+- the raw events, newest first, with everything else UniFi sends below them
+
+**Set it up:**
+1. Deploy the `monitoring` stack. Alloy listens on **UDP 1514** (see `alloy/config.alloy`).
+2. In UniFi Network: **Settings → CyberSecure → Traffic Logging → Activity Logging (Syslog)**, turn on
+   **SIEM Server**, and enter `NAS_IP` and port `1514`.
+3. Optional: to see firewall blocks too, turn on **Syslog** logging on the firewall policies you care about.
+4. **Check:** sign in to UniFi again, then search `{job="unifi"}` in Grafana → Explore → Loki. The sign-in shows up within a few seconds.
+
+**Alerts:** blocked attacks from the internet are constant background noise, so they stay on the
+dashboard. Two rules ping your phone instead, because they point at a problem *inside* your network:
+- **UniFi honeypot triggered:** something at home touched UniFi's decoy address, which usually means a device is scanning the network. Turn on the honeypot in CyberSecure first.
+- **Threat blocked from a home device:** IPS blocked traffic whose source is one of your own devices.
+
+CEF isn't standard syslog, so Alloy reads it in its "raw" mode, which it labels experimental. That's
+why the `alloy` service runs with `--stability.level=experimental`. If you don't use this, you can remove
+the flag, the port and the UniFi block from `alloy/config.alloy`.
+
 ## Uptime Kuma
 
 Grafana knows whether a container is *running*; Uptime Kuma checks whether the page actually
