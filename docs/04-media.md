@@ -36,3 +36,6 @@ Seerr → Settings → Notifications → **ntfy**: server `http://NAS_IP:8093`, 
 Useful types: *Media Available* (ready to watch), *Media Failed*, *Request Pending*.
 Leave *Auto-approved* off or you'll get pinged for every request you make yourself.
 Also set Settings → General → **Application URL** so tapping a notification opens Seerr.
+Set Settings → Jellyfin → **External URL** to `https://jellyfin.yourdomain.com` too. Seerr uses it
+for the link in *Media Available* notifications and its "Play" buttons, so an old or local
+address there breaks those links.
