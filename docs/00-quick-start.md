@@ -22,7 +22,7 @@ ends with a **check** so you know it worked before you build on it. Tick the box
 | `DATA` | `/mnt/tank/media` | Downloads and the media library (one folder, so moves are instant) |
 | `DOMAIN` | `example.com` | Every `https://app.example.com` name |
 | `NAS_IP` | `192.168.1.10` | Give the NAS a **fixed** address in your router first |
-| `PI_IP` | `192.168.1.5` | The Pi running Pi-hole (also fixed) |
+| `PI_IP` | `192.168.1.11` | The Pi running Pi-hole (also fixed) |
 | `LAN_SUBNET` | `192.168.1.0/24` | Lets your home network reach apps behind the VPN |
 | `PUID` / `PGID` | `568` / `568` | The user that owns the app folders (TrueNAS's `apps` user is 568) |
 
