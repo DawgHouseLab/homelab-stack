@@ -80,3 +80,30 @@ If an auto-update does break something, Uptime Kuma notices within a minute. Rol
 previous version in the stack's `compose.yaml` and clicking **Deploy**.
 
 Unused images are cleaned weekly with a TrueNAS cron job: `docker image prune -af --filter "until=168h"`.
+
+## Off-peak schedule
+
+Heavy disk and CPU jobs run overnight. That keeps them off the drives while people are watching
+Jellyfin, and on a time-of-use power plan they land in the cheapest hours. The times below fit
+Georgia Power's Overnight Advantage plan (super off-peak is 11 PM to 7 AM every day), so shift them
+to match your own plan. The savings are small, since a NAS draws about the same power all day. Most
+of the benefit is smoother evenings.
+
+| Job | When | Where to set it |
+|---|---|---|
+| Pool scrub | Sunday 11:30 PM | TrueNAS → Data Protection → Scrub Tasks |
+| SMART long test | 1st of the month, 11 PM | TrueNAS → System → Advanced → Cron Jobs |
+| SMART short test | Weekly, 1 AM | TrueNAS → System → Advanced → Cron Jobs |
+| Config backup | Nightly, 2:30 AM | `config-backup` stack |
+| Apps Cloud Sync (off-site) | Nightly, 3 AM | TrueNAS → Data Protection → Cloud Sync |
+| Pi-hole host updates | Nightly, 3:30 AM | unattended-upgrades on the Pi |
+| Docker image prune | Weekly, 4 AM | TrueNAS → System → Advanced → Cron Jobs |
+| Jellyfin heavy tasks (trickplay, chapter images, library scan) | Between 1 and 5 AM | Jellyfin → Dashboard → Scheduled Tasks |
+| Container updates (WUD) | Daily, 9 AM | `tools` stack |
+
+WUD stays in the morning on purpose. If an update breaks something, you're awake to see the alert
+and roll it back.
+
+The SMART long test takes 10+ hours on 6 TB drives, and it can overlap the scrub without hurting
+anything; it's just slower. The [energy](../stacks/energy) stack already shades the rate periods on
+its Grafana dashboard, so you can see the overnight jobs land in the cheap window.
