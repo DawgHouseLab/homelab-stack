@@ -6,7 +6,7 @@ ends with a **check** so you know it worked before you build on it. Tick the box
 ## Before you start
 
 **You'll need:**
-- [ ] A NAS or Linux box with Docker. 16 GB of RAM runs everything here; 8 GB is fine without monitoring and Nextcloud.
+- [ ] A NAS or Linux box with Docker. 8 GB of RAM runs everything here, at about two-thirds full; add more if you want virtual machines.
 - [ ] A domain on Cloudflare (about $10 a year) and a Cloudflare API token that can edit its DNS. It's free, and nothing is exposed to the internet.
 - [ ] Pi-hole on your network, used as DNS by your devices. A Raspberry Pi works well.
 - [ ] A free Tailscale account, for access away from home.
