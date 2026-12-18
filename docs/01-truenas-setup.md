@@ -43,6 +43,6 @@ fixed it on this box.
 
 ## Drive care
 
-- SMART short test weekly and long test monthly (System → Advanced → Cron Jobs, using `smartctl -t short|long`).
+- SMART short test weekly and long test monthly (System → Advanced → Cron Jobs, using `smartctl -t short|long`). See the [off-peak schedule](07-backups-updates.md#off-peak-schedule) for times.
 - Run [`scripts/smart-check.sh`](../scripts/smart-check.sh) daily from cron so you get a phone alert only when a drive looks wrong.
 - A pool scrub runs automatically (Data Protection → Scrub Tasks); leave it on.
