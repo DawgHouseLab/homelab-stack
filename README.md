@@ -72,7 +72,7 @@ Key ideas:
 - **Nothing is open to the internet.** No port forwarding. HTTPS certificates come from Let's Encrypt using a *DNS challenge* through the Cloudflare API, and the domain has no public records at all.
 - **The same names work everywhere.** At home, Pi-hole answers `*.yourdomain.com` with the NAS's address. Away, Tailscale sends your DNS to Pi-hole over the tunnel. Your phone only turns Tailscale on when it leaves home Wi-Fi.
 - **Only the torrent client uses the VPN.** qBittorrent lives inside Gluetun's network, so it physically can't reach the internet if the VPN drops.
-- **You hear about problems, not noise.** Grafana alerts on real problems (container down, pool filling up, Pi offline, drives), Uptime Kuma catches "running but broken" and certificate expiry, and WUD sends one update summary a day.
+- **You hear about problems, not noise.** Grafana alerts on real problems (container down, pool filling up, Pi offline, drives), Uptime Kuma catches "running but broken" and certificate expiry, and WUD sends one silent update summary a day.
 
 ## Screenshots
 
@@ -112,7 +112,7 @@ paste the compose file, paste your filled-in `.env`, then click **Deploy**.
 
 ## Roadmap
 
-**v1.1** is out: single sign-on with passkeys, centralized logs, config and Git backups, alerts as code and Renovate (see the [changelog](CHANGELOG.md)). Next up is **v1.2**: a backup Pi-hole with automatic sync, a Grafana wall screen and more. Follow along on the [v1.2 milestone](https://github.com/DawgHouseLab/homelab-stack/milestone/2) or the [open issues](https://github.com/DawgHouseLab/homelab-stack/issues). Ideas and suggestions are welcome.
+**v1.2** is out: separate feeds for alerts, media and updates, and container updates that keep your stack files in sync (see the [changelog](CHANGELOG.md)). Next up: a backup Pi-hole with automatic sync, a Grafana wall screen and more. Follow along on the [open issues](https://github.com/DawgHouseLab/homelab-stack/issues). Ideas and suggestions are welcome.
 
 ## Disclaimer
 

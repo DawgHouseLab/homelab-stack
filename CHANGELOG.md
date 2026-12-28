@@ -3,13 +3,32 @@
 Notable changes to this template. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-28
+
+### Added
+- **Three notification feeds:** Alerts (loud), Media (normal) and Updates (silent), with plainer wording,
+  and links that open the right app when you tap an alert. Set up in
+  [docs/06](docs/06-monitoring-alerts.md#three-feeds). (#39)
+- **Raspberry Pi update alerts:** `scripts/pi-update-alerts.sh` reports what the Pi updated overnight, and
+  sends a loud alert if an update fails. (#39)
+- **WUD failure alerts:** a loud message when an app update fails or gets rolled back. (#39)
+- **Off-peak schedule** for scrubs, drive tests and other heavy jobs, in
+  [docs/07](docs/07-backups-updates.md#off-peak-schedule).
+- **Quick-start checklist** in [docs/00](docs/00-quick-start.md). (#29)
 
 ### Changed
 - **WUD updates your stack files too:** auto-updates now change the version in each stack's `compose.yaml`
   along with the container, so a later Deploy no longer downgrades apps. Auto-update is now opt-in per app
   with a label, and `tools` needs a new `STACKS` setting. Upgrade steps are in
-  [docs/07](docs/07-backups-updates.md).
+  [docs/07](docs/07-backups-updates.md). (#38)
+- WUD installs only patch and minor releases by itself, and uses version 9's admin login. (#30, #31)
+- **`tools` needs two more settings:** `DOMAIN`, and `NTFY_TOPIC_UPDATES` if you want the silent feed. (#39)
+- App versions updated to the ones I'm running now. (#39)
+
+### Security
+- **Grafana needs a sign-in by default.** View-only access without one also let anyone on the network read
+  the alert settings, including the ntfy topic. Turn it back on for a wall screen if you're fine with that. (#39)
+- Authelia accepts only its session cookie. (#28)
 
 ## [1.1.0] - 2026-12-17
 
@@ -40,5 +59,6 @@ First public release: Dockge stacks for media (Jellyfin and the *arr apps), the 
 Nginx Proxy Manager with wildcard HTTPS, Tailscale, Nextcloud, monitoring (Prometheus, Grafana, Uptime Kuma,
 UniFi Poller), ntfy alerts and the Sense energy exporter, with docs for each step.
 
+[1.2.0]: https://github.com/DawgHouseLab/homelab-stack/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/DawgHouseLab/homelab-stack/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DawgHouseLab/homelab-stack/releases/tag/v1.0.0

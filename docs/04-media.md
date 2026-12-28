@@ -32,7 +32,14 @@ Containers in the same stack can reach each other by name (`radarr`, `gluetun`, 
 
 ## Notifications
 
-Seerr → Settings → Notifications → **ntfy**: server `http://NAS_IP:8093`, your topic.
+All three send to your **Media** feed ([docs/06](06-monitoring-alerts.md#three-feeds)).
+
+**Radarr and Sonarr** → Settings → Connect → **+** → **ntfy.sh**: server `http://NAS_IP:8093`, your topic,
+*On File Import*, *On File Upgrade* and *On Manual Interaction Required*. Set **Click Url** to
+`https://jellyfin.yourdomain.com` so tapping "downloaded" opens Jellyfin. For an emoji, set the tag to
+`clapper` (🎬) in Radarr and `tv` (📺) in Sonarr.
+
+**Seerr** → Settings → Notifications → **ntfy**: server `http://NAS_IP:8093`, your topic, tag `popcorn` (🍿).
 Useful types: *Media Available* (ready to watch), *Media Failed*, *Request Pending*.
 Leave *Auto-approved* off or you'll get pinged for every request you make yourself.
 Also set Settings → General → **Application URL** so tapping a notification opens Seerr.
