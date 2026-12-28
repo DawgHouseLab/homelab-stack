@@ -12,6 +12,8 @@ services:
   config-backup:
     image: alpine:3.25
     container_name: config-backup
+    labels:
+      - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     init: true # lets the container stop cleanly
     environment:
       TZ: ${TZ}

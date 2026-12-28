@@ -1,27 +1,30 @@
 # What's Up Docker (WUD): checks every container for updates once a day, auto-installs
-# patch and minor releases (old images kept for quick rollback), notifies you about major ones,
-# and sends one ntfy summary.
+# patch and minor releases for the apps you label, and sends one ntfy summary.
+# When it updates an app it also changes the version in that stack's compose.yaml, so clicking
+# Deploy in Dockge never puts an older version back.
 #
-# Opt-outs live on each container as labels:
-#   wud.trigger.exclude=docker.local -> never auto-update, just notify (WUD, NPM, Tailscale, Authelia, databases)
-#   wud.trigger.include=ntfy.phone   -> notify only (Gluetun: update from Dockge so qBittorrent comes along)
-#   wud.tag.include=^16-alpine$      -> only follow this tag (databases: no surprise major upgrades)
+# Labels on each container:
+#   wud.trigger.dockercompose.files.enabled=true -> auto-update it; without this, WUD only notifies you
+#   wud.tag.include=^16-alpine$                  -> only follow this tag (databases: no surprise major upgrades)
 
 services:
   wud:
-    image: getwud/wud:9.10.1
+    image: getwud/wud:9.12.0
     container_name: wud
     ports:
       - 3002:3000
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${APPDATA}/wud:/store
+      - ${STACKS}:${STACKS} # lets WUD change versions in your stack files; keep both sides the same
     environment:
       - TZ=${TZ}
       - WUD_WATCHER_LOCAL_CRON=0 9 * * * # daily at 9 AM
-      # Auto-update containers when a new version appears
-      - WUD_TRIGGER_DOCKER_LOCAL_PRUNE=false # keep the old image so you can roll back
-      - WUD_TRIGGER_DOCKER_LOCAL_THRESHOLD=minor # auto-install patch and minor releases only; majors just notify
+      # Auto-update labeled containers and the version in their stack file (old images are kept)
+      - WUD_TRIGGER_DOCKERCOMPOSE_FILES_INCLUDEBYDEFAULT=false # only containers with the label
+      - WUD_TRIGGER_DOCKERCOMPOSE_FILES_THRESHOLD=minor # auto-install patch and minor releases only; majors just notify
+      - WUD_TRIGGER_DOCKERCOMPOSE_FILES_BACKUP=true # keep the previous file as compose.yaml.back
+      - WUD_TRIGGER_DOCKERCOMPOSE_FILES_ROLLBACK=true # undo the update if the app doesn't stay up
       # Phone alerts via ntfy: one message per daily check listing what updated
       - WUD_TRIGGER_NTFY_PHONE_URL=http://${NAS_IP}:8093
       - WUD_TRIGGER_NTFY_PHONE_TOPIC=${NTFY_TOPIC}
@@ -32,6 +35,4 @@ services:
       # passwords live in WUD's database (change them in WUD -> Users).
       - WUD_AUTH_ADMIN_USER=${WUD_ADMIN_USER}
       - WUD_AUTH_ADMIN_PASSWORD=${WUD_ADMIN_PASSWORD}
-    labels:
-      - wud.trigger.exclude=docker.local # notify only; update this one by hand
     restart: unless-stopped

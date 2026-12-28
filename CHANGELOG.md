@@ -3,6 +3,14 @@
 Notable changes to this template. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **WUD updates your stack files too:** auto-updates now change the version in each stack's `compose.yaml`
+  along with the container, so a later Deploy no longer downgrades apps. Auto-update is now opt-in per app
+  with a label, and `tools` needs a new `STACKS` setting. Upgrade steps are in
+  [docs/07](docs/07-backups-updates.md).
+
 ## [1.1.0] - 2026-12-17
 
 ### Added

@@ -60,24 +60,44 @@ versions. CI checks each one before it's merged. Databases (MariaDB, Postgres, R
 never get major-version PRs: upgrade those by hand after reading their release notes.
 The **Dependency Dashboard** issue lists everything pending.
 
-**On your NAS: What's Up Docker** (`tools` stack) checks daily at 9 AM. It **installs patch and minor
-releases on its own** (for example 13.4.0 → 13.4.1 or 13.5.0), keeps the old image for rollback, and
-sends one ntfy message listing what changed. **Major releases only notify you**, because those are the
-ones that change how an app works (WUD 8 → 9 changed its whole login, for example). Update those from
-Dockge after reading the release notes. Keep versions pinned on your NAS too: with `:latest`, WUD can't
-tell a small update from a big one.
+**On your NAS: What's Up Docker** (`tools` stack) checks daily at 9 AM. For the apps you label, it
+**installs patch and minor releases on its own** (for example 13.4.0 → 13.4.1 or 13.5.0), keeps the old
+image for rollback, and sends one ntfy message listing what changed. **Major releases only notify you**,
+because those are the ones that change how an app works (WUD 8 → 9 changed its whole login, for example).
+Update those from Dockge after reading the release notes. Keep versions pinned on your NAS too: with
+`:latest`, WUD can't tell a small update from a big one.
+
+**WUD updates the stack file along with the app.** It changes the version in that stack's `compose.yaml`,
+so Dockge and the running container always agree. If WUD only replaced the container, the file would keep
+the old version, and the next **Deploy** for any reason would quietly downgrade the app. To do this, WUD
+can read and change everything in your stacks folder, including each stack's `.env`. It can already
+control Docker, so keep its page off the internet and behind a login.
 
 Labels control it per container:
-- `wud.trigger.exclude=docker.local`: never auto-update, just notify. Used for the pieces you'd need to
-  fix anything else (WUD, NPM, Tailscale, Authelia) and for databases and Nextcloud, whose upgrades
-  are worth doing by hand
-- `wud.trigger.include=ntfy.phone`: notify only. Used for Gluetun, so you update it from Dockge and
-  qBittorrent gets recreated along with it
+- `wud.trigger.dockercompose.files.enabled=true`: auto-update this app. **Without it, WUD only notifies
+  you**, so a new app is manual until you add the label
 - `wud.tag.include` / `wud.tag.transform`: teach WUD unusual tags, like Jellyfin's `12.4ubu2604-ls64`
 - `wud.tag.exclude`: skip misleading old tags (qBittorrent's 14–20 series)
 
-If an auto-update does break something, Uptime Kuma notices within a minute. Roll back by putting the
-previous version in the stack's `compose.yaml` and clicking **Deploy**.
+Left manual on purpose:
+- **WUD, NPM, Tailscale and Authelia:** you'd need them to fix anything else
+- **Nextcloud and the databases:** their upgrades are worth doing by hand
+- **Gluetun:** updating it from Dockge recreates qBittorrent along with it
+- **The Sense exporter:** its image is only a Python base
+
+**Don't auto-update a service that uses Compose `configs:` with inline `content:`.** Compose copies that
+content in when it creates the container. WUD doesn't, so the app would come back without its settings.
+This template mounts its config files from the stack folder instead, which works fine.
+
+If an update fails or the app doesn't stay up, WUD puts the old version and file back. If it starts but
+misbehaves, Uptime Kuma notices within a minute. Roll back by putting the previous version in the stack's
+`compose.yaml` and clicking **Deploy**. WUD also keeps the last version of the file as `compose.yaml.back`.
+
+**Upgrading from v1.1?** Do it in this order, so no app gets downgraded:
+1. In each stack's `compose.yaml`, set every version to the one that's running (WUD's page lists them).
+2. Add the new label to the apps you want updated, remove the old `wud.trigger.exclude=docker.local`
+   labels, and **Deploy** each stack.
+3. Add `STACKS` to the `tools` stack's `.env`, then update and deploy `tools` last.
 
 Unused images are cleaned weekly with a TrueNAS cron job: `docker image prune -af --filter "until=168h"`.
 

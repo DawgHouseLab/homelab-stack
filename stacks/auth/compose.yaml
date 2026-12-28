@@ -103,6 +103,4 @@ services:
       - 9091:9091 # Nginx Proxy Manager checks sign-ins here (LAN only)
     volumes:
       - ${APPDATA}/authelia:/config # users, passkeys, sessions, secrets
-    labels:
-      - wud.trigger.exclude=docker.local # notify only; update this one by hand
     restart: unless-stopped
