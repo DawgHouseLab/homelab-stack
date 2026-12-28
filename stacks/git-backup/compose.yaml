@@ -14,6 +14,8 @@ services:
   git-backup:
     image: alpine/git:v2.56.1
     container_name: git-backup
+    labels:
+      - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     environment:
       - TZ=${TZ}
       - BACKUP_REPO=${BACKUP_REPO} # e.g. git@github.com:you/homelab-config.git

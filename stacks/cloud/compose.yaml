@@ -6,8 +6,6 @@
 services:
   nextcloud:
     image: lscr.io/linuxserver/nextcloud:35.0.4
-    labels:
-      - wud.trigger.exclude=docker.local # notify only; update this one by hand
     container_name: nextcloud
     environment:
       - PUID=${PUID}
@@ -37,7 +35,6 @@ services:
     volumes:
       - ${APPDATA}/nextcloud/db:/var/lib/mysql
     labels:
-      - wud.trigger.exclude=docker.local # notify only; update this one by hand
       - wud.tag.include=^11$ # stay on MariaDB 11
     restart: unless-stopped
 
@@ -45,6 +42,5 @@ services:
     image: redis:7-alpine
     container_name: nextcloud-redis
     labels:
-      - wud.trigger.exclude=docker.local # notify only; update this one by hand
       - wud.tag.include=^7-alpine$
     restart: unless-stopped

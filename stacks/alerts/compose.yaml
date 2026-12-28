@@ -9,6 +9,8 @@ services:
   ntfy:
     image: binwiederhier/ntfy:v2.38.4
     container_name: ntfy
+    labels:
+      - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     command: serve
     environment:
       - TZ=${TZ}

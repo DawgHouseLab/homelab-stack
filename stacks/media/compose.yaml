@@ -15,6 +15,7 @@ services:
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls64
     labels:
+      - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
       - 'wud.tag.include=^\d+\.\d+ubu\d+-ls\d+$' # only real Jellyfin builds
       - 'wud.tag.transform=^(\d+)\.(\d+)ubu\d+-ls(\d+)$ => $1.$2.$3' # compare 12.4ubu2604-ls64 as 12.4.64
     container_name: jellyfin
@@ -36,6 +37,8 @@ services:
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:3.1.0
     container_name: prowlarr
+    labels:
+      - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -50,6 +53,8 @@ services:
   radarr:
     image: lscr.io/linuxserver/radarr:7.0.3
     container_name: radarr
+    labels:
+      - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -65,6 +70,8 @@ services:
   sonarr:
     image: lscr.io/linuxserver/sonarr:4.0.20
     container_name: sonarr
+    labels:
+      - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -80,6 +87,8 @@ services:
   seerr:
     image: ghcr.io/seerr-team/seerr:v3.5.2
     container_name: seerr
+    labels:
+      - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     init: true
     environment:
       - TZ=${TZ}
@@ -99,13 +108,14 @@ services:
     volumes:
       - ${APPDATA}/jellystat/db:/var/lib/postgresql/data
     labels:
-      - wud.trigger.exclude=docker.local # notify only; update this one by hand
       - wud.tag.include=^16-alpine$ # never jump database major versions on its own
     restart: unless-stopped
 
   jellystat:
     image: cyfershepard/jellystat:1.1.12
     container_name: jellystat
+    labels:
+      - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     depends_on:
       - jellystat-db
     environment:
@@ -142,15 +152,14 @@ services:
       - 8080:8080 # qBittorrent web page (published here because it shares Gluetun's network)
     volumes:
       - ${APPDATA}/gluetun:/gluetun
-    labels:
-      # Notify only - update from Dockge so qBittorrent gets recreated with it
-      - wud.trigger.include=ntfy.phone
+    # No auto-update label: update it from Dockge so qBittorrent gets recreated with it
     restart: unless-stopped
 
   # ---------- Torrent client: only ever uses Gluetun's connection ----------
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:5.3.1
     labels:
+      - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
       - 'wud.tag.exclude=^(1[4-9]|20)\.' # old 14-20 tags from before linuxserver used qBittorrent's own versions
     container_name: qbittorrent
     network_mode: service:gluetun
@@ -173,6 +182,8 @@ services:
   recyclarr:
     image: ghcr.io/recyclarr/recyclarr:9.1.0
     container_name: recyclarr
+    labels:
+      - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     user: ${PUID}:${PGID}
     environment:
       - TZ=${TZ}
