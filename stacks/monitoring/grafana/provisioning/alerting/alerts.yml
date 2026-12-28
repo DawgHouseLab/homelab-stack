@@ -16,7 +16,9 @@ contactPoints:
       - uid: ntfy-phone
         type: webhook
         settings:
-          url: ${NTFY_URL}?template=grafana # ntfy formats Grafana alerts nicely
+          # ntfy formats the alert (template=grafana). The encoded part is a small template:
+          # {{ if eq .status "resolved" }}2{{ else }}4{{ end }} -> loud when it fires, quiet when it's resolved
+          url: '${NTFY_URL}?template=grafana&priority=%7B%7B%20if%20eq%20.status%20%22resolved%22%20%7D%7D2%7B%7B%20else%20%7D%7D4%7B%7B%20end%20%7D%7D&click=${NTFY_CLICK}'
           httpMethod: POST
           title: '{{ if eq .Status "resolved" }}Resolved: {{ end }}{{ .CommonLabels.alertname }}'
           message: |

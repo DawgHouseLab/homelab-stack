@@ -75,7 +75,7 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     container_name: grafana
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
@@ -85,13 +85,14 @@ services:
     environment:
       - TZ=${TZ}
       - GF_SERVER_ROOT_URL=https://grafana.${DOMAIN}
-      - GF_AUTH_ANONYMOUS_ENABLED=true # view-only without login (handy for a wall screen)
+      - GF_AUTH_ANONYMOUS_ENABLED=false # true = view without signing in (for a wall screen), but visitors can also read alert settings and your ntfy topic
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
       - GF_AUTH_ANONYMOUS_HIDE_VERSION=true
       - GF_ANALYTICS_REPORTING_ENABLED=false
       - GF_ANALYTICS_FEEDBACK_LINKS_ENABLED=false
       - GF_NEWS_NEWS_FEED_ENABLED=false
       - NTFY_URL=http://${NAS_IP}:8093/${NTFY_TOPIC} # where provisioned alerts go (grafana/provisioning/alerting)
+      - NTFY_CLICK=https://grafana.${DOMAIN}/alerting/list # opens when you tap an alert
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
@@ -101,7 +102,7 @@ services:
     restart: unless-stopped
 
   unpoller:
-    image: ghcr.io/unpoller/unpoller:v5.12.0
+    image: ghcr.io/unpoller/unpoller:v5.14.2
     container_name: unpoller
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)

@@ -19,7 +19,7 @@ services:
     environment:
       - TZ=${TZ}
       - BACKUP_REPO=${BACKUP_REPO} # e.g. git@github.com:you/homelab-config.git
-      - NTFY=http://${NAS_IP}:8093/${NTFY_TOPIC}
+      - NTFY=http://${NAS_IP}:8093/${NTFY_TOPIC}?title=Config+backup+paused&tags=lock&priority=high
       - GIT_DIR=/state/repo.git # Git's own data stays out of the folders it backs up
       - GIT_WORK_TREE=/repo
     volumes:

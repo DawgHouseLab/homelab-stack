@@ -25,11 +25,23 @@ services:
       - WUD_TRIGGER_DOCKERCOMPOSE_FILES_THRESHOLD=minor # auto-install patch and minor releases only; majors just notify
       - WUD_TRIGGER_DOCKERCOMPOSE_FILES_BACKUP=true # keep the previous file as compose.yaml.back
       - WUD_TRIGGER_DOCKERCOMPOSE_FILES_ROLLBACK=true # undo the update if the app doesn't stay up
-      # Phone alerts via ntfy: one message per daily check listing what updated
+      # Updates feed (silent): one daily summary of what updated or needs you
       - WUD_TRIGGER_NTFY_PHONE_URL=http://${NAS_IP}:8093
-      - WUD_TRIGGER_NTFY_PHONE_TOPIC=${NTFY_TOPIC}
+      - WUD_TRIGGER_NTFY_PHONE_TOPIC=${NTFY_TOPIC_UPDATES:-${NTFY_TOPIC}}
       - WUD_TRIGGER_NTFY_PHONE_MODE=batch
       - WUD_TRIGGER_NTFY_PHONE_THRESHOLD=major # notify on real version updates, not image rebuilds
+      - WUD_TRIGGER_NTFY_PHONE_PRIORITY=2
+      - WUD_TRIGGER_NTFY_PHONE_CLICK=https://wud.${DOMAIN}/containers
+      - 'WUD_TRIGGER_NTFY_PHONE_BATCHTITLE=📦 $${containers.length} app update$${containers.length === 1 ? "" : "s"}'
+      - 'WUD_TRIGGER_NTFY_PHONE_SIMPLEBODY=$${container.name} $${container.updateKind.kind === "digest" ? "(rebuild)" : container.updateKind.localValue + " → " + container.updateKind.remoteValue}$${(container.labels || {})["wud.trigger.dockercompose.files.enabled"] === "true" && container.updateKind.semverDiff !== "major" ? "" : " - update by hand"}'
+      # Alerts feed (loud): only when an update fails or gets rolled back
+      - WUD_TRIGGER_NTFY_ALERT_URL=http://${NAS_IP}:8093
+      - WUD_TRIGGER_NTFY_ALERT_TOPIC=${NTFY_TOPIC}
+      - WUD_TRIGGER_NTFY_ALERT_EVENTS=failure,rollback
+      - WUD_TRIGGER_NTFY_ALERT_PRIORITY=4
+      - WUD_TRIGGER_NTFY_ALERT_TAGS=warning
+      - WUD_TRIGGER_NTFY_ALERT_CLICK=https://wud.${DOMAIN}/containers
+      - WUD_TRIGGER_NTFY_ALERT_FAILURETITLE=$${container.name} update failed
       # Login for the WUD web page
       # WUD 9 needs a login. This creates the first admin on first start; after that, users and
       # passwords live in WUD's database (change them in WUD -> Users).

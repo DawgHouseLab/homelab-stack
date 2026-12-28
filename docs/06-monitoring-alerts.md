@@ -3,23 +3,41 @@
 Everything ends up as a push notification on your phone through **ntfy**.
 
 ```
-Grafana alert rules  ─┐
-Uptime Kuma          ─┤
-What's Up Docker     ─┼──▶ ntfy ──▶ phone
-Seerr                ─┤
-TrueNAS alerts       ─┤
-smart-check.sh       ─┘
+Grafana, Uptime Kuma, drive checks, failed updates ──▶ Alerts  (loud) ─┐
+Radarr, Sonarr, Seerr                              ──▶ Media  (normal) ┼──▶ ntfy ──▶ phone
+What's Up Docker, Raspberry Pi updates             ──▶ Updates (silent)┘
 ```
 
 ## ntfy
 
 1. Deploy the `alerts` stack and add the NPM host `ntfy.yourdomain.com`.
-2. Phone: install the ntfy app → **+** → your topic → *Use another server* →
-   `https://ntfy.yourdomain.com` (exactly `NTFY_BASE_URL`, no trailing slash).
-3. Test from any machine at home:
+2. Pick three long, random topic names (below).
+3. Phone: install the ntfy app → **+** → a topic → *Use another server* →
+   `https://ntfy.yourdomain.com` (exactly `NTFY_BASE_URL`, no trailing slash). Repeat for each topic,
+   then give each one a friendly name.
+4. Test from any machine at home:
    `curl -d "hello" http://NAS_IP:8093/your-topic`
 
 Senders on the NAS can use `http://NAS_IP:8093` directly.
+
+### Three feeds
+
+One feed for everything means a finished movie sits next to "Jellyfin is down". Splitting them lets
+each one be as loud as it should be:
+
+| Feed | What goes there | Sound | Where to set it |
+|---|---|---|---|
+| **Alerts** | Something's down, drives, storage, backups, failed updates | Loud, then quiet once it's resolved | `NTFY_TOPIC` in the `monitoring`, `tools` and `git-backup` stacks, Uptime Kuma, `smart-check.sh` |
+| **Media** | New movies and episodes, Seerr requests | Normal | Radarr, Sonarr and Seerr ([docs/04](04-media.md#notifications)) |
+| **Updates** | What got updated, and what's waiting for you | Silent | `NTFY_TOPIC_UPDATES` in the `tools` stack, the Raspberry Pi script below |
+
+Want just one? Use the same topic everywhere.
+
+### Raspberry Pi updates
+
+If your Pi updates itself with `unattended-upgrades`, [`scripts/pi-update-alerts.sh`](../scripts/pi-update-alerts.sh)
+tells you what changed (silently), when something needs updating by hand, and loudly if an update
+**fails**. The install steps are at the top of the script.
 
 ## Grafana
 
@@ -92,7 +110,20 @@ On first start Alloy reads each container's existing log history, so expect a bu
 Grafana knows whether a container is *running*; Uptime Kuma checks whether the page actually
 *loads*. Add an HTTP monitor per app using its `https://` name, so the check also covers DNS,
 the proxy and the certificate. Turn on **Certificate Expiry Notification** to get a warning
-if the wildcard certificate ever fails to renew. Add ntfy as a notification (set as default).
+if the wildcard certificate ever fails to renew. Add ntfy as a notification (set as default):
+
+- **Server URL:** `http://NAS_IP:8093/?click=https://status.yourdomain.com`, so tapping an alert opens Uptime Kuma
+- **Priority:** `2`, and **Priority for DOWN events:** `5`, so problems are loud and recoveries are quiet
+- **Custom title:**
+  ```liquid
+  {% if heartbeatJSON %}{{ name }} is {% if heartbeatJSON.status == 1 %}back up{% else %}down{% endif %}{% else %}Uptime Kuma{% endif %}
+  ```
+- **Custom message:**
+  ```liquid
+  {% if heartbeatJSON %}{% if heartbeatJSON.status == 1 %}Responding normally again.{% else %}Not responding ({{ heartbeatJSON.msg }}){% endif %}{% else %}{{ msg }}{% endif %}
+  ```
+
+Certificate warnings use the quiet priority too, so check for them now and then, or raise it to `3`.
 
 Extra: a **DNS** monitor that resolves `anything.yourdomain.com` against Pi-hole and expects
 the NAS IP, so you'll know if the Pi-hole rule ever disappears.

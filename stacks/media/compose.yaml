@@ -13,7 +13,7 @@
 services:
   # ---------- Media server ----------
   jellyfin:
-    image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls64
+    image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls65
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
       - 'wud.tag.include=^\d+\.\d+ubu\d+-ls\d+$' # only real Jellyfin builds
@@ -35,7 +35,7 @@ services:
 
   # ---------- Indexers: search sources for Radarr and Sonarr ----------
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:3.1.0
+    image: lscr.io/linuxserver/prowlarr:3.2.1
     container_name: prowlarr
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
@@ -51,7 +51,7 @@ services:
 
   # ---------- Movies ----------
   radarr:
-    image: lscr.io/linuxserver/radarr:7.0.3
+    image: lscr.io/linuxserver/radarr:7.1.2
     container_name: radarr
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
@@ -133,7 +133,7 @@ services:
 
   # ---------- VPN tunnel (Mullvad over WireGuard; any Gluetun provider works) ----------
   gluetun:
-    image: qmcgaw/gluetun:v3.41.3
+    image: qmcgaw/gluetun:v3.41.4
     container_name: gluetun
     cap_add:
       - NET_ADMIN
@@ -157,7 +157,7 @@ services:
 
   # ---------- Torrent client: only ever uses Gluetun's connection ----------
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:5.3.1
+    image: lscr.io/linuxserver/qbittorrent:5.3.2
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
       - 'wud.tag.exclude=^(1[4-9]|20)\.' # old 14-20 tags from before linuxserver used qBittorrent's own versions
@@ -180,7 +180,7 @@ services:
 
   # ---------- Quality profiles synced from TRaSH Guides ----------
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr:9.1.0
+    image: ghcr.io/recyclarr/recyclarr:9.3.0
     container_name: recyclarr
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
