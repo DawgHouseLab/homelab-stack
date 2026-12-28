@@ -37,7 +37,7 @@ The network around it (UniFi gateway and Wi-Fi, VLANs and firewall zones, Pi-hol
 |---|---|---|
 | [`network`](stacks/network) | Tailscale, Nginx Proxy Manager | Remote access with nothing exposed to the internet; `https://app.yourdomain.com` names with a free wildcard certificate |
 | [`media`](stacks/media) | Jellyfin, Seerr, Radarr, Sonarr, Prowlarr, qBittorrent + Gluetun, Jellystat, Recyclarr | Request → find → download (VPN only) → organize → stream, with viewing stats |
-| [`books`](stacks/books) *(optional)* | Shelfmark, Calibre-Web Automated | Pick a book and it arrives on your own Kindle by email; keeps a tidy ebook library |
+| [`books`](stacks/books) *(optional)* | Shelfmark, Calibre-Web Automated, Audiobookshelf | Pick a book and it arrives on your own Kindle by email; audiobooks play on your phone |
 | [`cloud`](stacks/cloud) | Nextcloud, MariaDB, Redis | A self-hosted Dropbox with phone and desktop sync |
 | [`dashboard`](stacks/dashboard) | Homepage | One page with every app, live stats, and status dots |
 | [`monitoring`](stacks/monitoring) | Prometheus, Grafana, node-exporter, cAdvisor, Pi-hole exporter, Unpoller, Uptime Kuma, smartctl-exporter, blackbox-exporter, Loki, Alloy | Graphs for the NAS, containers, DNS, UniFi network and drive health; searchable logs from every container; HTTPS and certificate checks; alerts when something breaks |
@@ -93,7 +93,7 @@ Key ideas:
 6. **[Monitoring and alerts](docs/06-monitoring-alerts.md)**: Grafana, Uptime Kuma, ntfy, drive checks
 7. **[Backups and updates](docs/07-backups-updates.md)**
 8. **[Lessons learned / troubleshooting](docs/08-troubleshooting.md)**: the problems I actually hit
-9. **[Books](docs/09-books.md)** *(optional)*: ebooks delivered to a Kindle
+9. **[Books](docs/09-books.md)** *(optional)*: ebooks delivered to a Kindle, audiobooks on your phone
 
 Each stack folder has a `compose.yaml` and a `.env.example`. In Dockge: create the stack,
 paste the compose file, paste your filled-in `.env`, then click **Deploy**.
@@ -112,6 +112,7 @@ paste the compose file, paste your filled-in `.env`, then click **Deploy**.
 | 9100 | node-exporter (host) | 9696 | Prowlarr |
 | 9550 | Sense exporter (optional) | 9091 | Authelia (optional) |
 | 8083 | Calibre-Web Automated (optional) | 8084 | Shelfmark (optional) |
+| 13378 | Audiobookshelf (optional) | | |
 
 ## Roadmap
 
