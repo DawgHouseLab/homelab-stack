@@ -3,6 +3,13 @@
 Notable changes to this template. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Books (optional `books` stack):** Shelfmark to pick a book and Calibre-Web Automated to repair, file and
+  email it to that person's Kindle, with no approval step. Audiobookshelf
+  plays audiobooks and podcasts.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added

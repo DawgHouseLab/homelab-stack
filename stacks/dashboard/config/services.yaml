@@ -114,6 +114,25 @@
           type: jellystat
           url: http://{{HOMEPAGE_VAR_NAS_IP}}:3001
           key: "{{HOMEPAGE_VAR_JELLYSTAT_KEY}}"
+    # Optional "books" stack; delete these three if you don't run it
+    - Books:
+        icon: shelfmark.png
+        href: https://books.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Get a book on your Kindle
+        server: nas
+        container: shelfmark
+    - Book library:
+        icon: calibre-web.png
+        href: https://library.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Every ebook, ready to send
+        server: nas
+        container: calibre-web-automated
+    - Audiobookshelf:
+        icon: audiobookshelf.png
+        href: https://audiobooks.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Listen to audiobooks
+        server: nas
+        container: audiobookshelf
 
 - Downloads:
     - Radarr:

@@ -8,7 +8,7 @@ One pool (`tank`, a 2-drive mirror here) with these datasets:
 |---|---|
 | `tank/apps` | Each app's settings (`/mnt/tank/apps/<app>`) |
 | `tank/stacks` | Dockge's compose files (`/mnt/tank/stacks/<stack>`) |
-| `tank/data` | Media and downloads: `data/media/{movies,tv}` and `data/torrents/{movies,tv}` |
+| `tank/data` | Media and downloads: `data/media/{movies,tv}` and `data/torrents/{movies,tv}`, plus `data/books/{ingest,library}`, `data/audiobooks` and `data/podcasts` for the optional books stack |
 | `tank/files` | Personal files, shown in Nextcloud |
 
 Keep `media` and `torrents` **inside the same dataset** (`data`). That lets Radarr/Sonarr

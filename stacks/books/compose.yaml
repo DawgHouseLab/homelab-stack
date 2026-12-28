@@ -1,0 +1,70 @@
+# Books stack (optional)
+#   Search and pick a book (Shelfmark) -> repair and file it (Calibre-Web Automated) -> email it to a Kindle
+#
+# Each person's books go only to their own Kindle: Shelfmark saves into ingest/<username>, and
+# Calibre-Web Automated sends books from that folder to the user with the same name.
+#
+# Audiobooks go to a shared library instead, played on a phone through Audiobookshelf.
+#
+# Shelfmark comes with no book sources. You add your own; see docs/09-books.md.
+#
+# Folder layout:
+#   ${DATA}/books/ingest    drop zone; files are REMOVED from here once imported
+#   ${DATA}/books/library   the finished ebook library
+#   ${DATA}/audiobooks      audiobooks, as Author/Title
+#   ${DATA}/podcasts        podcasts Audiobookshelf downloads
+
+services:
+  # ---------- Search page: pick a book, no approval needed ----------
+  shelfmark:
+    image: ghcr.io/calibrain/shelfmark-lite:v1.9.1 # "lite" leaves out a browser that needs 2 GB of RAM
+    container_name: shelfmark
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - INGEST_DIR=/books/{User} # one folder per person, named after their Shelfmark username
+      - SUPPORTED_FORMATS=epub # what Send to Kindle handles best
+      - DESTINATION_AUDIOBOOK=/audiobooks
+      - FILE_ORGANIZATION_AUDIOBOOK=organize # Author/Title folders, the layout Audiobookshelf expects
+      - OPENLIBRARY_ENABLED=true # book info and covers, no account needed
+      - SESSION_COOKIE_SECURE=true # sign in over https:// only
+    ports:
+      - 8084:8084
+    volumes:
+      - ${APPDATA}/shelfmark:/config
+      - ${DATA}/books/ingest:/books
+      - ${DATA}/audiobooks:/audiobooks
+    restart: unless-stopped
+
+  # ---------- Library: fixes files, adds covers and details, emails new books ----------
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:v4.0.8
+    container_name: calibre-web-automated
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    ports:
+      - 8083:8083
+    volumes:
+      - ${APPDATA}/calibre-web-automated:/config
+      - ${DATA}/books/ingest:/cwa-book-ingest
+      - ${DATA}/books/library:/calibre-library
+    restart: unless-stopped
+
+  # ---------- Audiobooks and podcasts: remembers your place on every device ----------
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:2.39.0 # 3.0 came out Dec 20, 2026; check your phone app supports it before moving up
+    container_name: audiobookshelf
+    user: ${PUID}:${PGID} # create the folders below first; Docker would make them owned by root
+    environment:
+      - TZ=${TZ}
+    ports:
+      - 13378:80
+    volumes:
+      - ${APPDATA}/audiobookshelf/config:/config
+      - ${APPDATA}/audiobookshelf/metadata:/metadata
+      - ${DATA}/audiobooks:/audiobooks
+      - ${DATA}/podcasts:/podcasts
+    restart: unless-stopped
