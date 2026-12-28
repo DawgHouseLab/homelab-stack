@@ -19,6 +19,12 @@
     },
     {
       "matchFileNames": [
+        "stacks/books/**"
+      ],
+      "groupName": "books stack"
+    },
+    {
+      "matchFileNames": [
         "stacks/cloud/**"
       ],
       "groupName": "cloud stack"

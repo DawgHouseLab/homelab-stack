@@ -54,7 +54,7 @@ filled-in `.env` from its `.env.example`, then click **Deploy** (not just Save).
 11. - [ ] **Backups** ([guide](07-backups-updates.md)): an off-site copy of `APPDATA` and the stacks, plus the optional `config-backup` and `git-backup` stacks.
     **Check:** the next morning, **Last backup** on Homepage's Lab health card is under 24 (hours).
 
-**Optional, any time after that:** `energy` (Sense monitor), then `auth` (single sign-on, [guide](02-dns-and-https.md#single-sign-on-authelia)).
+**Optional, any time after that:** `energy` (Sense monitor), `books` ([guide](09-books.md)), then `auth` (single sign-on, [guide](02-dns-and-https.md#single-sign-on-authelia)).
 Do `auth` last, once everything else works, so a sign-in problem never hides a different one.
 
 ## Common first-run mistakes

@@ -1,0 +1,47 @@
+# Books stack (optional)
+#   Search and pick a book (Shelfmark) -> repair and file it (Calibre-Web Automated) -> email it to a Kindle
+#
+# Each person's books go only to their own Kindle: Shelfmark saves into ingest/<username>, and
+# Calibre-Web Automated sends books from that folder to the user with the same name.
+#
+# Shelfmark comes with no book sources. You add your own; see docs/09-books.md.
+#
+# Folder layout:
+#   ${DATA}/books/ingest    drop zone; files are REMOVED from here once imported
+#   ${DATA}/books/library   the finished library
+
+services:
+  # ---------- Search page: pick a book, no approval needed ----------
+  shelfmark:
+    image: ghcr.io/calibrain/shelfmark-lite:v1.9.1 # "lite" leaves out a browser that needs 2 GB of RAM
+    container_name: shelfmark
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - INGEST_DIR=/books/{User} # one folder per person, named after their Shelfmark username
+      - SUPPORTED_FORMATS=epub # what Send to Kindle handles best
+      - OPENLIBRARY_ENABLED=true # book info and covers, no account needed
+      - SESSION_COOKIE_SECURE=true # sign in over https:// only
+    ports:
+      - 8084:8084
+    volumes:
+      - ${APPDATA}/shelfmark:/config
+      - ${DATA}/books/ingest:/books
+    restart: unless-stopped
+
+  # ---------- Library: fixes files, adds covers and details, emails new books ----------
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:v4.0.8
+    container_name: calibre-web-automated
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    ports:
+      - 8083:8083
+    volumes:
+      - ${APPDATA}/calibre-web-automated:/config
+      - ${DATA}/books/ingest:/cwa-book-ingest
+      - ${DATA}/books/library:/calibre-library
+    restart: unless-stopped
