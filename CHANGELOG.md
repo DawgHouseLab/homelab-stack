@@ -10,6 +10,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   plugin, in [docs/04](docs/04-media.md#your-own-intro-before-movies-optional).
 - **Your own logo on the sign-in page:** drop a `logo.png` in Authelia's `assets` folder, in
   [docs/02](docs/02-dns-and-https.md#your-own-logo-on-the-sign-in-page-optional).
+- **Matching themes:** one color file restyles Radarr, Sonarr, Prowlarr, qBittorrent and Seerr through NPM, plus
+  Jellyfin and Nextcloud tips, in [docs/09](docs/09-theming.md).
 
 ## [1.2.0] - 2026-12-28
 

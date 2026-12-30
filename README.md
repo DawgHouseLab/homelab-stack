@@ -92,6 +92,7 @@ Key ideas:
 6. **[Monitoring and alerts](docs/06-monitoring-alerts.md)**: Grafana, Uptime Kuma, ntfy, drive checks
 7. **[Backups and updates](docs/07-backups-updates.md)**
 8. **[Lessons learned / troubleshooting](docs/08-troubleshooting.md)**: the problems I actually hit
+9. **[Matching themes](docs/09-theming.md)** (optional): one look across Jellyfin, Seerr, the *arr apps and more
 
 Each stack folder has a `compose.yaml` and a `.env.example`. In Dockge: create the stack,
 paste the compose file, paste your filled-in `.env`, then click **Deploy**.

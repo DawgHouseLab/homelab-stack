@@ -1,0 +1,13 @@
+/* Change these to restyle every themed app at once. */
+:root {
+  --lab-bg: #07090f;            /* page background */
+  --lab-panel: #0c1120;         /* bars, menus, pop-ups */
+  --lab-panel-2: #121a2e;       /* cards */
+  --lab-line: #1d2942;          /* borders */
+  --lab-accent: #0084de;        /* buttons, progress bars */
+  --lab-accent-hover: #0a95f5;
+  --lab-accent-dark: #0062cd;
+  --lab-highlight: #00daff;     /* active menu item, hovers */
+  --lab-link: #3fb2ff;          /* links */
+  --lab-text: #d5deee;
+}

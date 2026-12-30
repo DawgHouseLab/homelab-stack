@@ -37,5 +37,5 @@ services:
     volumes:
       - ${APPDATA}/npm/data:/data
       - ${APPDATA}/npm/letsencrypt:/etc/letsencrypt
-      - ./snippets:/snippets:ro # Authelia sign-in snippets (optional, see stacks/auth)
+      - ./snippets:/snippets:ro # Authelia sign-in (stacks/auth) and app themes (docs/09), both optional
     restart: unless-stopped

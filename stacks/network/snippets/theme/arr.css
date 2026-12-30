@@ -1,0 +1,106 @@
+/* Radarr, Sonarr and Prowlarr. Colors come from colors.css. */
+@import url(colors.css);
+:root {
+  --textColor: var(--lab-text) !important;
+  --defaultColor: var(--lab-text) !important;
+  --disabledColor: color-mix(in srgb, var(--lab-text) 50%, var(--lab-bg)) !important;
+  --dimColor: color-mix(in srgb, var(--lab-text) 34%, var(--lab-bg)) !important;
+  --helpTextColor: color-mix(in srgb, var(--lab-text) 66%, var(--lab-bg)) !important;
+  --selectedColor: var(--lab-highlight) !important;
+  --primaryColor: var(--lab-accent) !important;
+  --infoColor: var(--lab-accent) !important;
+  --radarrYellow: var(--lab-highlight) !important;
+  --sonarrBlue: var(--lab-highlight) !important;
+  --themeBlue: var(--lab-accent) !important;
+  --themeAlternateBlue: var(--lab-highlight) !important;
+  --themeAlternateYellow: var(--lab-highlight) !important;
+  --prowlarrOrange: var(--lab-accent) !important;
+  --themeDarkColor: var(--lab-panel-2) !important;
+  --themeLightColor: color-mix(in srgb, var(--lab-text) 7%, var(--lab-panel-2)) !important;
+  --pageBackground: var(--lab-bg) !important;
+  --pageFooterBackgroud: color-mix(in srgb, var(--lab-panel) 70%, transparent) !important;
+  --pageFooterBackground: color-mix(in srgb, var(--lab-panel) 70%, transparent) !important;
+  --linkColor: var(--lab-link) !important;
+  --linkHoverColor: var(--lab-highlight) !important;
+  --defaultLinkHoverColor: #fff !important;
+  --pageHeaderBackgroundColor: var(--lab-panel) !important;
+  --sidebarColor: var(--lab-text) !important;
+  --sidebarBackgroundColor: var(--lab-panel) !important;
+  --sidebarActiveBackgroundColor: color-mix(in srgb, var(--lab-accent) 26%, var(--lab-panel)) !important;
+  --toolbarColor: var(--lab-text) !important;
+  --toolbarBackgroundColor: color-mix(in srgb, var(--lab-bg) 50%, var(--lab-panel)) !important;
+  --toolbarMenuItemBackgroundColor: var(--lab-panel-2) !important;
+  --toolbarMenuItemHoverBackgroundColor: color-mix(in srgb, var(--lab-accent) 18%, var(--lab-panel-2)) !important;
+  --toolbarLabelColor: color-mix(in srgb, var(--lab-text) 77%, var(--lab-bg)) !important;
+  --borderColor: var(--lab-line) !important;
+  --inputBorderColor: color-mix(in srgb, var(--lab-text) 17%, var(--lab-panel-2)) !important;
+  --inputFocusBorderColor: var(--lab-accent) !important;
+  --inputFocusBoxShadowColor: color-mix(in srgb, var(--lab-accent) 45%, transparent) !important;
+  --inputBackgroundColor: color-mix(in srgb, var(--lab-panel) 50%, var(--lab-panel-2)) !important;
+  --inputReadOnlyBackgroundColor: color-mix(in srgb, var(--lab-bg) 25%, var(--lab-panel)) !important;
+  --inputHoverBackgroundColor: color-mix(in srgb, var(--lab-accent) 16%, transparent) !important;
+  --inputSelectedBackgroundColor: color-mix(in srgb, var(--lab-accent) 25%, transparent) !important;
+  --defaultButtonTextColor: #fff !important;
+  --defaultBackgroundColor: color-mix(in srgb, var(--lab-text) 5%, var(--lab-panel-2)) !important;
+  --defaultBorderColor: color-mix(in srgb, var(--lab-text) 14%, var(--lab-panel-2)) !important;
+  --defaultHoverBackgroundColor: color-mix(in srgb, var(--lab-text) 11%, var(--lab-panel-2)) !important;
+  --defaultHoverBorderColor: color-mix(in srgb, var(--lab-accent) 45%, var(--lab-panel-2)) !important;
+  --primaryBackgroundColor: var(--lab-accent) !important;
+  --primaryBorderColor: var(--lab-accent) !important;
+  --primaryHoverBackgroundColor: var(--lab-accent-hover) !important;
+  --primaryHoverBorderColor: var(--lab-highlight) !important;
+  --modalBackdropBackgroundColor: rgb(3 5 10/.75) !important;
+  --modalBackgroundColor: var(--lab-panel) !important;
+  --menuItemColor: var(--lab-text) !important;
+  --menuItemHoverColor: var(--lab-highlight) !important;
+  --menuItemHoverBackgroundColor: color-mix(in srgb, var(--lab-accent) 18%, var(--lab-panel-2)) !important;
+  --toobarButtonHoverColor: var(--lab-highlight) !important;
+  --toobarButtonSelectedColor: var(--lab-highlight) !important;
+  --scrollbarBackgroundColor: color-mix(in srgb, var(--lab-text) 17%, var(--lab-panel-2)) !important;
+  --scrollbarHoverBackgroundColor: var(--lab-accent) !important;
+  --cardBackgroundColor: var(--lab-panel-2) !important;
+  --cardShadowColor: rgb(0 0 0/.5) !important;
+  --cardAlternateBackgroundColor: color-mix(in srgb, var(--lab-panel) 50%, var(--lab-panel-2)) !important;
+  --cardCenterBackgroundColor: var(--lab-panel) !important;
+  --alertInfoBorderColor: var(--lab-accent) !important;
+  --alertInfoBackgroundColor: color-mix(in srgb, var(--lab-accent) 12%, transparent) !important;
+  --sliderAccentColor: var(--lab-accent) !important;
+  --popoverTitleBackgroundColor: var(--lab-panel-2) !important;
+  --popoverTitleBorderColor: var(--lab-line) !important;
+  --popoverShadowColor: rgb(0 0 0/.5) !important;
+  --popoverArrowBorderColor: var(--lab-line) !important;
+  --popoverTitleBackgroundInverseColor: color-mix(in srgb, var(--lab-text) 7%, var(--lab-panel-2)) !important;
+  --popoverTitleBorderInverseColor: var(--lab-line) !important;
+  --popoverBodyBackgroundColor: var(--lab-panel) !important;
+  --calendarTodayBackgroundColor: color-mix(in srgb, var(--lab-accent) 26%, var(--lab-panel)) !important;
+  --calendarBackgroundColor: var(--lab-panel) !important;
+  --calendarBorderColor: var(--lab-line) !important;
+  --tableRowHoverBackgroundColor: color-mix(in srgb, var(--lab-accent) 12%, transparent) !important;
+  --addMovieBackgroundColor: var(--lab-panel) !important;
+  --addSeriesBackgroundColor: var(--lab-panel) !important;
+  --addCollectionBackgroundColor: var(--lab-panel) !important;
+  --addMovieAlternateBackgroundColor: color-mix(in srgb, var(--lab-panel) 50%, var(--lab-panel-2)) !important;
+  --movieBackgroundColor: var(--lab-panel) !important;
+  --seriesBackgroundColor: var(--lab-panel) !important;
+  --collectionBackgroundColor: var(--lab-panel) !important;
+  --searchIconContainerBackgroundColor: var(--lab-panel-2) !important;
+  --collapseButtonBackgroundColor: var(--lab-panel-2) !important;
+  --seasonBackgroundColor: var(--lab-panel) !important;
+  --episodesBackgroundColor: color-mix(in srgb, var(--lab-bg) 50%, var(--lab-panel)) !important;
+  --artistBackgroundColor: var(--lab-panel) !important;
+  --progressBarBackgroundColor: var(--lab-panel) !important;
+  --progressBarFrontTextColor: #fff !important;
+  --progressBarBackTextColor: #fff !important;
+  --logEventsBackgroundColor: var(--lab-panel) !important;
+color-scheme: dark;
+}
+body{background:radial-gradient(1100px 620px at 8% -12%,color-mix(in srgb, var(--lab-accent) 20%, transparent),transparent 62%),radial-gradient(900px 620px at 100% -4%,color-mix(in srgb, var(--lab-accent) 13%, transparent),transparent 60%),radial-gradient(1200px 700px at 50% 118%,color-mix(in srgb, var(--lab-accent-dark) 25%, transparent),transparent 62%),var(--lab-bg) fixed!important}
+[class*="Page-page-"],[class*="PageContentBody-"],[class*="PageContent-content"]{background-color:transparent!important}
+[class*="PageHeader-header-"]{border-bottom:1px solid var(--lab-line);box-shadow:0 8px 30px rgb(0 0 0/.35)}
+[class*="PageSidebar-sidebar-"]{border-right:1px solid var(--lab-line)}
+[class*="PageSidebarItem-isActiveItem"]{border-left-color:var(--lab-highlight)!important}
+[class*="PageSidebarItem-isActiveLink"]{color:var(--lab-highlight)!important}
+[class*="IndexPoster-content"],[class*="IndexPoster-posterContainer"]{border-radius:10px;overflow:hidden}
+[class*="Card-card"],[class*="FieldSet"] [class*="Card-"]{border-radius:12px!important;border:1px solid var(--lab-line)}
+[class*="Button-button"]{border-radius:8px!important}[class*="Modal-modal-"]{border-radius:14px;border:1px solid var(--lab-line);overflow:hidden}
+input[type=text],input[type=password],input[type=number],select,textarea{border-radius:8px!important}
