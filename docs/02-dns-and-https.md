@@ -97,6 +97,36 @@ Notes:
 - Forgot your password? Run the hash command again, replace the user's `password:` line in
   `${APPDATA}/authelia/users_database.yml`, and restart the container.
 
+### Your own logo on the sign-in page (optional)
+
+Put these in `${APPDATA}/authelia/assets` on the NAS, then refresh the page:
+
+- `logo.png`: replaces the Authelia logo. A transparent background looks best.
+- `favicon.ico`: the browser tab icon.
+
+Delete a file to get the original back.
+
+Authelia always shows the logo 64 pixels wide, which is too small for a logo with a name in it. To make it
+bigger, paste this into the **Advanced** tab of the `auth.yourdomain.com` proxy host in NPM:
+
+```nginx
+location = /custom-logo.css {
+  default_type text/css;
+  add_header Cache-Control "public, max-age=3600";
+  return 200 'img[alt="Logo"]{width:min(260px,32vh)!important;height:auto;margin-bottom:1rem}';
+}
+sub_filter '</head>' '<link rel="stylesheet" href="/custom-logo.css"></head>';
+sub_filter_once on;
+```
+
+It only changes how the page looks. The `32vh` shrinks the logo on short screens so the sign-in button stays
+in view. For pixel art, add `image-rendering:pixelated;` to keep the edges sharp.
+
+Already running this stack? Copy the two new lines from [`compose.yaml`](../stacks/auth/compose.yaml)
+(`asset_path` and the `mkdir`) and deploy. That signs everyone out once.
+
+If you change Authelia's config yourself, test it in the container's terminal **before** you restart, since a
+bad config locks you out of every protected app: `authelia config validate --config /path/to/copy.yml`
 
 ### Skip each app's own login (optional)
 

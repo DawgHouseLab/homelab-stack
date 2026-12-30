@@ -32,6 +32,7 @@ services:
         theme: dark
         server:
           address: tcp://0.0.0.0:9091
+          asset_path: /config/assets/ # optional logo.png and favicon.ico (docs/02, "Your own logo")
           endpoints:
             authz:
               auth-request:
@@ -79,7 +80,7 @@ services:
             filename: /config/notification.txt
       START_SCRIPT: |
         set -eu
-        mkdir -p /config/secrets
+        mkdir -p /config/secrets /config/assets
         for s in jwt session storage; do # random secrets, made once and never shown
           [ -s /config/secrets/$$s ] || head -c 64 /dev/urandom | base64 | tr -d '\n/+=' > /config/secrets/$$s
         done
