@@ -1,0 +1,8 @@
+/* qBittorrent. Colors come from colors.css. */
+@import url(colors.css);
+:root,:root.dark,html.dark{--color-accent-blue:var(--lab-accent)!important;--color-text-blue:var(--lab-link)!important;--color-background-blue:var(--lab-accent)!important;--color-border-blue:var(--lab-accent)!important;--color-text-default:var(--lab-text)!important;--color-text-white:#fff!important;--color-background-primary:color-mix(in srgb, var(--lab-bg) 50%, var(--lab-panel))!important;--color-background-default:var(--lab-panel)!important;--color-background-popup:var(--lab-panel-2)!important;--color-background-hover:color-mix(in srgb, var(--lab-accent) 26%, var(--lab-panel))!important;--color-border-default:var(--lab-line)!important;color-scheme:dark}
+body,#desktop{background:var(--lab-bg)!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+#desktopHeader,#desktopNavbar{background:var(--lab-panel)!important}
+input,select,textarea,button{border-radius:6px!important}
+.selected,.selectedFilter,#filtersColumn .selectedFilter{background-color:var(--lab-accent-dark)!important;color:#fff!important}
+#desktopFooterWrapper,#desktopFooter{background:var(--lab-panel)!important}
