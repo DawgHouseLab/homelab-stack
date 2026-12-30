@@ -3,6 +3,14 @@
 Notable changes to this template. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Your own intro before movies:** how to play a short clip before each movie with Jellyfin's Local Intros
+  plugin, in [docs/04](docs/04-media.md#your-own-intro-before-movies-optional).
+- **Your own logo on the sign-in page:** drop a `logo.png` in Authelia's `assets` folder, in
+  [docs/02](docs/02-dns-and-https.md#your-own-logo-on-the-sign-in-page-optional).
+
 ## [1.2.0] - 2026-12-28
 
 ### Added

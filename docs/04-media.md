@@ -46,3 +46,23 @@ Also set Settings → General → **Application URL** so tapping a notification 
 Set Settings → Jellyfin → **External URL** to `https://jellyfin.yourdomain.com` too. Seerr uses it
 for the link in *Media Available* notifications and its "Play" buttons, so an old or local
 address there breaks those links.
+
+## Your own intro before movies (optional)
+
+Play a short clip, like a studio logo, before each movie:
+
+1. Make a folder that isn't part of a Jellyfin library, such as `${DATA}/media/intros`, and put your clip
+   in it. Jellyfin sees it as `/data/media/intros`.
+2. Jellyfin → Dashboard → Plugins → **Local Intros** (made by the Jellyfin team) → install, then restart Jellyfin.
+3. In the plugin's settings, set the folder to `/data/media/intros`, turn on **movies only** if you don't
+   want it before every episode, then load the intros and save.
+4. Start a movie from the beginning.
+
+Good to know:
+- **Your app has to support it.** Jellyfin's web player does. Infuse doesn't play intros, and some apps have a
+  *Cinema Mode* setting to turn on.
+- **On Jellyfin 12, use Local Intros.** When I set this up (December 2026), the similar *Cinema Mode* plugin
+  didn't support version 12 yet.
+- **A format most devices play directly:** H.264 video in an `.mp4`, with AC-3 5.1 audio plus an AAC stereo
+  track. 23.976 fps matches most movies, so the TV is less likely to switch modes between the two.
+- **Keep it quiet.** Movies are mixed lower than most clips; about -23 LUFS is a good start.
