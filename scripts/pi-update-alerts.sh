@@ -35,20 +35,20 @@ fi
 UP=$(grep "^$(date +%F)" "$LOG" 2>/dev/null | sed -n 's/.*Packages that will be upgraded: //p' | tail -1)
 if [ -n "$UP" ]; then
   MSG="$UP"; [ -f /var/run/reboot-required ] && MSG="$MSG. A restart is needed."
-  send "Pi: $(echo "$UP" | wc -w) packages updated" "strawberry" "$MSG"
+  send "Pi: $(echo "$UP" | wc -w) packages updated" "package" "$MSG"
 fi
 
 # Pi-hole never updates itself, so say so once per new version
 PH=$(pihole -v 2>/dev/null | grep "version is" | grep -vE "version is (v[^ ]+) \(Latest: \1\)")
 if [ -n "$PH" ] && [ "$PH" != "$(cat "$STATE/pihole" 2>/dev/null)" ]; then
-  send "Pi-hole update - by hand" "strawberry" "$PH. Run: pihole -up" "$PIHOLE_URL"
+  send "Pi-hole update - by hand" "wrench" "$PH. Run: pihole -up" "$PIHOLE_URL"
   echo "$PH" > "$STATE/pihole"
 fi
 
 # Packages held back for a manual upgrade, once per change
 HELD=$(apt list --upgradable 2>/dev/null | grep -v "^Listing" | grep -v "^pihole" | cut -d/ -f1 | tr '\n' ' ')
 if [ -n "$HELD" ] && [ "$HELD" != "$(cat "$STATE/held" 2>/dev/null)" ]; then
-  send "Pi packages - update by hand" "strawberry" "Held back: $HELD. Run: sudo apt update && sudo apt full-upgrade"
+  send "Pi packages - update by hand" "wrench" "Held back: $HELD. Run: sudo apt update && sudo apt full-upgrade"
   echo "$HELD" > "$STATE/held"
 fi
 exit 0
