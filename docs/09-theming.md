@@ -8,6 +8,7 @@ Give your apps one look. None of this adds a container, and all of it is easy to
 | Nextcloud | Built-in theming settings | Reset each field |
 | Radarr, Sonarr, Prowlarr, qBittorrent, Seerr, Dockge | NPM adds a style file to the page | Remove two lines in NPM |
 | Any app that's down | NPM shows a "be right back" page | Delete one file |
+| Any mistyped address | NPM shows a "this dog got lost" page | Delete one file |
 | Authelia | `logo.png` in its assets folder | [docs/02](02-dns-and-https.md#your-own-logo-on-the-sign-in-page-optional) |
 
 I leave TrueNAS and NPM alone on purpose: they're what you'd use to fix a theme that breaks. If Dockge's theme
@@ -86,6 +87,19 @@ Good to know:
 - **Your monitoring still works.** Visitors get the real error code, so Uptime Kuma sees the app as down.
 - **It can't cover for NPM or the NAS itself.** If those are down, nothing is left to show the page.
 - **The buttons** go to `home.yourdomain.com` and `status.yourdomain.com`. Change them near the end of `down.html`.
+
+## A page for mistyped addresses
+
+Type `jellfin.yourdomain.com` and you get "This dog got lost" with a button to Jellyfin, instead of a browser
+error. You need the wildcard certificate and DNS from [docs/02](02-dns-and-https.md).
+
+1. Find your certificate's folder name with `docker exec npm ls /etc/letsencrypt/live`. It looks like `npm-1`.
+2. In `snippets/theme/lost.conf`, change `yourdomain.com`, and `npm-1` if yours has another number.
+3. Copy it to `${APPDATA}/npm/data/nginx/custom/http.conf`. If you already have that file, add this to the end.
+4. Check and apply: `docker exec npm nginx -t && docker exec npm nginx -s reload`. If the check fails, delete the
+   file again. NPM won't start with a broken one.
+
+To undo it, delete `http.conf` and reload. If your apps use other names, edit the list near the end of `lost.html`.
 
 ## Jellyfin
 

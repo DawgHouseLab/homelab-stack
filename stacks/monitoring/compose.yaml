@@ -11,6 +11,8 @@ services:
   prometheus:
     image: prom/prometheus:v3.17.0
     container_name: prometheus
+    environment:
+      - GOGC=50 # tidy memory more often
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     user: "0"
@@ -83,6 +85,8 @@ services:
     ports:
       - 3000:3000
     environment:
+      - GF_PLUGINS_DISABLE_PLUGINS=cloudwatch,stackdriver,jaeger # cloud data sources, not used here
+      - GOGC=50 # tidy memory more often
       - TZ=${TZ}
       - GF_SERVER_ROOT_URL=https://grafana.${DOMAIN}
       - GF_AUTH_ANONYMOUS_ENABLED=false # true = view without signing in (for a wall screen), but visitors can also read alert settings and your ntfy topic
@@ -153,6 +157,8 @@ services:
     # stores every container's log lines for 14 days; search them in Grafana (Explore > Loki)
     image: grafana/loki:3.7.11
     container_name: loki
+    environment:
+      - GOGC=50 # tidy memory more often
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     user: "0"
@@ -173,6 +179,8 @@ services:
     # reads each container's logs from Docker and ships them to Loki (alloy/config.alloy)
     image: grafana/alloy:v1.23.0
     container_name: alloy
+    environment:
+      - GOGC=50 # tidy memory more often
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     command:

@@ -42,3 +42,12 @@ Queries without a `job=` filter mix every machine's metrics. Add `{job="nas"}` /
 
 **TrueNAS 25+/27: SMART API calls are gone.**
 Use `smartctl` directly (see `scripts/smart-check.sh`).
+
+## The NAS is low on memory
+
+The `media` and `monitoring` stacks already ask their biggest apps to hand memory back sooner:
+`DOTNET_GCConserveMemory=7` for Jellyfin and the *arr apps, `GOGC=50` for Grafana, Prometheus, Loki and Alloy. On my
+NAS those nine apps went from about 1.6 GB to 1.2 GB right after the change, part of it from the restart. If an app
+ever feels slow, delete its line and deploy again.
+
+Grafana also skips three cloud plugins (`GF_PLUGINS_DISABLE_PLUGINS`). Remove any you use.
