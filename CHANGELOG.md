@@ -5,24 +5,31 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-31
+
 ### Added
-- **Your own intro before movies:** how to play a short clip before each movie with Jellyfin's Local Intros
-  plugin, in [docs/04](docs/04-media.md#your-own-intro-before-movies-optional).
-- **Your own logo on the sign-in page:** drop a `logo.png` in Authelia's `assets` folder, in
-  [docs/02](docs/02-dns-and-https.md#your-own-logo-on-the-sign-in-page-optional).
-- **Matching themes:** one color file restyles Radarr, Sonarr, Prowlarr, qBittorrent and Seerr through NPM, plus
-  Jellyfin and Nextcloud tips, in [docs/09](docs/09-theming.md).
-- **Dockge theme**, using the same color file.
+- **Matching themes:** one color file restyles Radarr, Sonarr, Prowlarr, qBittorrent, Seerr and Dockge through
+  NPM, plus Jellyfin and Nextcloud tips, in [docs/09](docs/09-theming.md). (#41, #43)
 - **A "be right back" page** when an app is down or restarting, which opens the app once it's back, in
-  [docs/09](docs/09-theming.md#a-be-right-back-page).
+  [docs/09](docs/09-theming.md#a-be-right-back-page). (#43)
 - **A page for mistyped addresses** that guesses which app you meant, in
-  [docs/09](docs/09-theming.md#a-page-for-mistyped-addresses).
+  [docs/09](docs/09-theming.md#a-page-for-mistyped-addresses). (#44)
+- **Your own intro before movies:** how to play a short clip before each movie with Jellyfin's Local Intros
+  plugin, in [docs/04](docs/04-media.md#your-own-intro-before-movies-optional). (#40)
+- **Your own logo on the sign-in page:** drop a `logo.png` in Authelia's `assets` folder, in
+  [docs/02](docs/02-dns-and-https.md#your-own-logo-on-the-sign-in-page-optional). (#40)
 
 ### Changed
-- **Lower memory use:** Jellyfin, the *arr apps, Grafana, Prometheus, Loki and Alloy hand memory back sooner, in
-  [docs/08](docs/08-troubleshooting.md#the-nas-is-low-on-memory).
-- New Homepage screenshots, including the phone view.
-- Raspberry Pi update alerts use clearer emoji.
+- **Lower memory use:** Jellyfin, the \*arr apps, Grafana, Prometheus, Loki and Alloy hand memory back sooner, in
+  [docs/08](docs/08-troubleshooting.md#the-nas-is-low-on-memory). (#44)
+- Grafana no longer loads its CloudWatch, Google Cloud and Jaeger plugins. If you use one, remove it from
+  `GF_PLUGINS_DISABLE_PLUGINS` in the `monitoring` stack. (#44)
+- New Homepage screenshots, including the phone view. (#43)
+- Raspberry Pi update alerts use clearer emoji. (#42)
+
+### Upgrading
+Nothing here breaks an existing setup. For the memory settings, copy the new lines into your `media` and
+`monitoring` stacks and deploy. The themes and pages are optional and need the new `snippets/theme` folder.
 
 ## [1.2.0] - 2026-12-28
 
@@ -80,6 +87,7 @@ First public release: Dockge stacks for media (Jellyfin and the *arr apps), the 
 Nginx Proxy Manager with wildcard HTTPS, Tailscale, Nextcloud, monitoring (Prometheus, Grafana, Uptime Kuma,
 UniFi Poller), ntfy alerts and the Sense energy exporter, with docs for each step.
 
+[1.3.0]: https://github.com/DawgHouseLab/homelab-stack/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/DawgHouseLab/homelab-stack/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/DawgHouseLab/homelab-stack/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DawgHouseLab/homelab-stack/releases/tag/v1.0.0
