@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Shown by NPM when an app does not answer. Set up in docs/09-theming.md. The buttons go to
+     home.yourdomain.com and status.yourdomain.com, change them near the bottom if yours differ. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Be right back</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;padding:32px 20px;color:#d9e9f7;font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;background:linear-gradient(rgb(0 132 222/.045) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgb(0 132 222/.045) 1px,transparent 1px) 0 0/32px 32px,radial-gradient(700px 480px at 50% 30%,rgb(0 66 184/.28),transparent 70%),#05070d}
+main{width:100%;max-width:520px}
+.nap{height:120px;margin-bottom:22px;display:flex;align-items:flex-end;justify-content:center;gap:12px;color:#00daff;font:600 34px/1 Inter,system-ui,sans-serif}
+.nap span{animation:nap 3.6s ease-in-out infinite}.nap span:nth-child(2){font-size:48px;margin-bottom:22px;animation-delay:.4s}.nap span:nth-child(3){font-size:66px;margin-bottom:46px;animation-delay:.8s}
+@keyframes nap{0%,100%{opacity:.25;transform:none}50%{opacity:1;transform:translateY(-8px)}}
+h1{margin:0 0 10px;font:600 clamp(17px,5vw,28px)/1.25 Inter,system-ui,sans-serif;text-wrap:balance;letter-spacing:.01em;color:#fff;overflow-wrap:anywhere}
+p{margin:0 auto;max-width:42ch;color:#a3b9cf}
+.bar{height:4px;margin:30px auto 12px;max-width:260px;border-radius:4px;background:rgb(0 132 222/.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#0042b8,#0084de,#00daff)}
+.bar i.go{width:100%;transition:width 5s linear}
+#s{font-size:14px;color:#8aa3bb;font-variant-numeric:tabular-nums}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}
+a,button{padding:10px 18px;min-height:44px;border:1px solid rgb(0 132 222/.45);border-radius:10px;background:rgb(12 17 32/.8);color:#d9e9f7;font:500 15px/22px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+a:hover,button:hover{border-color:#00daff;color:#fff}
+:focus-visible{outline:2px solid #00daff;outline-offset:2px}
+.up .nap span{animation:none;opacity:1}.up #p{visibility:hidden}
+@media(max-width:480px){nav{gap:8px}a,button{padding:10px 13px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.nap span{animation:none;opacity:.8}}
+</style></head>
+<body><main>
+<div class="nap" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>
+<h1 id="h">Be right back</h1>
+<p id="p">This app isn't answering. If it's restarting or updating, it should be back shortly.</p>
+<div class="bar"><i id="b"></i></div>
+<div id="s" role="status">This page opens the app when it's ready</div>
+<nav><button id="r" type="button">Try now</button><a id="home" hidden>Homepage</a><a id="st" hidden>Status page</a></nav>
+</main>
+<script>
+(function(){
+  // Names that don't match their address. Everything else is just capitalized.
+  var NAMES={home:"Homepage",cloud:"Nextcloud",auth:"The sign-in page",npm:"Proxy Manager",status:"Status page",pihole:"Pi-hole",qbit:"qBittorrent",wud:"WUD",ntfy:"ntfy"};
+  var $=function(i){return document.getElementById(i)},H=location.hostname.split("."),sub=H[0],root=H.slice(1).join(".");
+  var name=NAMES[sub]||sub.charAt(0).toUpperCase()+sub.slice(1),since=Date.now(),busy=false,timer;
+  var nav=performance.getEntriesByType("navigation")[0],code=nav&&nav.responseStatus;
+  if(H.length>2){
+    if(code===500){$("h").textContent="Sign-in is taking a nap";$("p").textContent=name+" can't open until the sign-in service is back."}
+    else $("h").textContent=name+" is taking a nap";
+    document.title=$("h").textContent;
+    [["home","home"],["st","status"]].forEach(function(x){if(sub!==x[1]){$(x[0]).href="https://"+x[1]+"."+root;$(x[0]).hidden=false}});
+  }
+  function ago(){var s=Math.round((Date.now()-since)/1000);return s<60?s+" sec":Math.floor(s/60)+" min"}
+  function wait(){var b=$("b");b.className="";b.offsetWidth;b.className="go";clearTimeout(timer);timer=setTimeout(check,5000)}
+  function check(){
+    if(busy)return;busy=true;
+    fetch(location.href,{cache:"no-store",redirect:"manual",credentials:"same-origin",headers:{Accept:"text/html"}}).then(function(r){return [500,502,504].indexOf(r.status)<0},function(){return false}).then(function(ok){
+      busy=false;
+      if(ok){document.body.className="up";$("h").textContent=name+" is awake";$("s").textContent="Opening it now";clearTimeout(timer);setTimeout(function(){location.reload()},900);return}
+      $("s").textContent="Still napping. Checking every 5 seconds, "+ago()+" so far";wait();
+    });
+  }
+  $("r").onclick=check;wait();
+})();
+</script></body></html>

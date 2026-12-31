@@ -1,0 +1,28 @@
+/* Dockge, dark mode. Colors come from colors.css. */
+@import url(colors.css);
+body.dark{background:radial-gradient(1100px 620px at 8% -12%,color-mix(in srgb,var(--lab-accent) 20%,transparent),transparent 62%),radial-gradient(1200px 700px at 50% 118%,color-mix(in srgb,var(--lab-accent-dark) 25%,transparent),transparent 62%),var(--lab-bg) fixed!important;color:var(--lab-text)!important}
+.dark header{background:color-mix(in srgb,var(--lab-panel) 82%,transparent)!important;border-bottom:1px solid var(--lab-line)!important;box-shadow:0 8px 30px rgb(0 0 0/.35);backdrop-filter:blur(12px)}
+.dark .shadow-box:not(.alert){background:color-mix(in srgb,var(--lab-panel) 82%,transparent)!important;border:1px solid var(--lab-line);border-radius:14px}
+.dark .shadow-box .list-header,.dark .list-header{background:var(--lab-panel-2)!important;border-color:var(--lab-line)!important}
+.dark .btn-primary,.dark .bg-primary,.dark .nav-link.active,.dark .nav-pills .nav-link.active{background:linear-gradient(135deg,var(--lab-accent-hover),var(--lab-accent-dark))!important;color:#fff!important;border-color:transparent!important}
+.dark .btn-primary:hover{filter:brightness(1.12)}
+.dark .btn-normal{background:#172138!important;color:#e8eefb!important;border-color:#263453!important}
+.dark .btn-normal:hover{background:#1f2d4c!important}
+.dark .btn-secondary{background:#263453!important;color:#e8eefb!important;border-color:#263453!important}
+.dark .btn-danger{background:#a3213a!important;border-color:#a3213a!important}.dark .btn-danger:hover{background:#c42a47!important}
+.dark .form-control,.dark .form-select{background-color:#0f1629!important;border-color:#2a3856!important;color:#e8eefb!important}
+.dark .form-control:focus,.dark .form-select:focus{border-color:var(--lab-accent)!important;box-shadow:0 0 0 .2rem color-mix(in srgb,var(--lab-accent) 30%,transparent)!important}
+.dark .form-check-input:checked{background-color:var(--lab-accent)!important;border-color:var(--lab-accent)!important}
+.dark .stack-list .item:hover{background:color-mix(in srgb,var(--lab-accent) 10%,transparent)!important}
+.dark .stack-list .item.active{background:color-mix(in srgb,var(--lab-accent) 20%,transparent)!important;border-left:4px solid var(--lab-highlight)!important}
+.dark .dropdown-menu,.dark .modal-content{background:var(--lab-panel)!important;border:1px solid var(--lab-line)!important}
+.dark .dropdown-item:hover,.dark .dropdown-item.active{background:#1a2b4a!important;color:#fff!important}
+.dark .terminal,.dark .main-terminal,.dark .xterm-viewport{border-radius:12px}
+.dark .cm-editor{background:transparent!important}
+.dark .nav-link:not(.active):hover{background:color-mix(in srgb,var(--lab-accent) 14%,transparent)!important}
+.dark a:not(.btn):not(.nav-link):not(.item):not(.dropdown-item):hover{color:var(--lab-highlight)}
+.dark .profile-pic{background:var(--lab-accent)!important;color:#fff!important}
+.dark .bg-secondary{background:#263453!important}
+.dark ::-webkit-scrollbar-thumb{background:#2a3856!important}
+.dark h1,.dark h2,.dark h3,.dark h4{color:#fff}
+.dark :focus-visible{outline-color:var(--lab-highlight)}
