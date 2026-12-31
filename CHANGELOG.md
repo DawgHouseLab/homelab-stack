@@ -12,6 +12,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
   [docs/02](docs/02-dns-and-https.md#your-own-logo-on-the-sign-in-page-optional).
 - **Matching themes:** one color file restyles Radarr, Sonarr, Prowlarr, qBittorrent and Seerr through NPM, plus
   Jellyfin and Nextcloud tips, in [docs/09](docs/09-theming.md).
+- **Dockge theme**, using the same color file.
+- **A "be right back" page** when an app is down or restarting, which opens the app once it's back, in
+  [docs/09](docs/09-theming.md#a-be-right-back-page).
+
+### Changed
+- New Homepage screenshots, including the phone view.
+- Raspberry Pi update alerts use clearer emoji.
 
 ## [1.2.0] - 2026-12-28
 

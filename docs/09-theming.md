@@ -6,12 +6,14 @@ Give your apps one look. None of this adds a container, and all of it is easy to
 |---|---|---|
 | Jellyfin | Custom CSS box | Clear the box |
 | Nextcloud | Built-in theming settings | Reset each field |
-| Radarr, Sonarr, Prowlarr, qBittorrent, Seerr | NPM adds a style file to the page | Remove two lines in NPM |
+| Radarr, Sonarr, Prowlarr, qBittorrent, Seerr, Dockge | NPM adds a style file to the page | Remove two lines in NPM |
+| Any app that's down | NPM shows a "be right back" page | Delete one file |
 | Authelia | `logo.png` in its assets folder | [docs/02](02-dns-and-https.md#your-own-logo-on-the-sign-in-page-optional) |
 
-I leave TrueNAS, Dockge and NPM alone on purpose: they're what you'd use to fix a theme that breaks.
+I leave TrueNAS and NPM alone on purpose: they're what you'd use to fix a theme that breaks. If Dockge's theme
+ever misbehaves, open it by `NAS_IP` and its port instead, which always shows the original.
 
-## Radarr, Sonarr, Prowlarr, qBittorrent and Seerr
+## Radarr, Sonarr, Prowlarr, qBittorrent, Seerr and Dockge
 
 These have no custom style box, so NPM adds one line to each page that loads a style file from
 [`stacks/network/snippets/theme`](../stacks/network/snippets/theme). It only applies when you open the app
@@ -21,7 +23,8 @@ by its domain name, not by `NAS_IP:port`.
    `/snippets/theme`.
 2. Pick your colors in [`colors.css`](../stacks/network/snippets/theme/colors.css). Every app follows it.
 3. In NPM, edit the app's proxy host → **Advanced** (the gear). Use `arr.conf` for Radarr, Sonarr and
-   Prowlarr, `qbittorrent.conf` for qBittorrent, and `seerr.conf` for Seerr.
+   Prowlarr, `qbittorrent.conf` for qBittorrent, `seerr.conf` for Seerr, and
+   `dockge.conf` for Dockge (it styles dark mode).
 
 **App behind Authelia:** add the two marked lines to what's already there:
 
@@ -51,7 +54,7 @@ location / {
 }
 ```
 
-Save, check the host still says **Online**, and refresh the app. Do one app first, then the rest.
+Save, check the host still says **Online**, and refresh the app (Ctrl+Shift+R, or Cmd+Shift+R on a Mac). Do one app first, then the rest.
 
 Good to know:
 - **Color changes show on refresh.** After editing a `.conf` file instead, open and save the proxy host again.
@@ -60,6 +63,29 @@ Good to know:
   `img[src*="logo_"]{content:url(logo.png);object-fit:contain}`
 
 Tested with Radarr 7.1, Sonarr 4.0, qBittorrent 5.3 and Seerr 3.5 (December 2026).
+
+## A "be right back" page
+
+When an app is restarting or down, visitors get a friendly page with the app's name instead of a plain
+"502 Bad Gateway". It checks every 5 seconds and opens the app by itself once it's back.
+
+1. Make sure `down.html` and `down.conf` are in the `snippets/theme` folder on the NAS.
+2. Create the file `${APPDATA}/npm/data/nginx/custom/server_proxy.conf` with one line. NPM loads it into every
+   proxy host:
+
+   ```nginx
+   include /snippets/theme/down.conf;
+   ```
+3. **Using Authelia?** Remove the `#` from the last line of `snippets/authelia-authrequest.conf`.
+4. Check and apply: `docker exec npm nginx -t && docker exec npm nginx -s reload`
+
+To see it, restart an app and open it right away. To undo it, put the `#` back, delete `server_proxy.conf` and
+reload again.
+
+Good to know:
+- **Your monitoring still works.** Visitors get the real error code, so Uptime Kuma sees the app as down.
+- **It can't cover for NPM or the NAS itself.** If those are down, nothing is left to show the page.
+- **The buttons** go to `home.yourdomain.com` and `status.yourdomain.com`. Change them near the end of `down.html`.
 
 ## Jellyfin
 

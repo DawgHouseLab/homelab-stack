@@ -14,8 +14,14 @@ real HTTPS for every app, private remote access, and monitoring that pings your 
 
 <img src="docs/images/homepage.jpg" alt="Homepage dashboard, Overview tab: lab health, servers, network, power and media" width="900">
 
-<details><summary>See every app (Apps tab)</summary><br>
+<details><summary>See every app, the phone view and a full-size graph</summary><br>
 <img src="docs/images/homepage-apps.jpg" alt="Homepage dashboard, Apps tab: every app with live stats, plus the behind-the-scenes services" width="900">
+<br><br>
+<img src="docs/images/homepage-phone.jpg" alt="Homepage on a phone: overview with favorite apps, a 7-day forecast, and drive health" width="900">
+<br><br>
+<img src="docs/images/homepage-graph.jpg" alt="A week of NAS CPU and memory, with markers where apps were updated or restarted" width="900">
+<br><br>
+<sub>This is my own Homepage with custom styling on top. The template gives you the same apps and stats in Homepage's standard look.</sub>
 </details>
 
 </div>
