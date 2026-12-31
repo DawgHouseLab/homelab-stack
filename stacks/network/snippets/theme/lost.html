@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Shown for mistyped addresses. Set up in docs/09-theming.md. Match the app list near the bottom to your own. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Lost?</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;padding:32px 20px;color:#d9e9f7;font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;background:linear-gradient(rgb(0 132 222/.045) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgb(0 132 222/.045) 1px,transparent 1px) 0 0/32px 32px,radial-gradient(700px 480px at 50% 30%,rgb(0 66 184/.28),transparent 70%),#05070d}
+main{width:100%;max-width:520px}
+.trail{display:flex;justify-content:center;align-items:center;gap:20px;height:44px;margin:0 0 20px}
+.paw{width:18px;height:18px;fill:#00daff;opacity:.12;transform:translateY(8px) rotate(90deg);animation:step 4.8s steps(1) infinite}
+.paw:nth-child(even){transform:translateY(-8px) rotate(90deg)}
+.paw:nth-child(2){animation-delay:.4s}.paw:nth-child(3){animation-delay:.8s}.paw:nth-child(4){animation-delay:1.2s}.paw:nth-child(5){animation-delay:1.6s}.paw:nth-child(6){animation-delay:2s}
+@keyframes step{0%{opacity:.95}30%{opacity:.6}45%{opacity:.3}60%,100%{opacity:.12}}
+h1{margin:0 0 10px;font:600 clamp(17px,5vw,28px)/1.25 Inter,system-ui,sans-serif;text-wrap:balance;letter-spacing:.01em;color:#fff;overflow-wrap:anywhere}
+p{margin:0 auto;max-width:42ch;color:#a3b9cf}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}
+a,button{padding:10px 18px;min-height:44px;border:1px solid rgb(0 132 222/.45);border-radius:10px;background:rgb(12 17 32/.8);color:#d9e9f7;font:500 15px/22px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+a:hover,button:hover{border-color:#00daff;color:#fff}
+:focus-visible{outline:2px solid #00daff;outline-offset:2px}
+.first{background:linear-gradient(135deg,#0a95f5,#0062cd);border-color:transparent;color:#fff}
+code{font:500 15px/1.5 ui-monospace,Menlo,monospace;color:#fff;overflow-wrap:anywhere}
+[hidden]{display:none}
+@media(max-width:480px){nav{gap:8px}a,button{padding:10px 13px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.paw{animation:none;opacity:.6}}
+</style></head>
+<body><main>
+<div class="trail"><svg class="paw" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h2v3H3zM6 0h2v3H6zM0 3h2v3H0zM9 3h2v3H9zM3 5h5v1H3zM2 6h7v4H2zM3 10h2v1H3zM6 10h2v1H6z"/></svg><svg class="paw" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h2v3H3zM6 0h2v3H6zM0 3h2v3H0zM9 3h2v3H9zM3 5h5v1H3zM2 6h7v4H2zM3 10h2v1H3zM6 10h2v1H6z"/></svg><svg class="paw" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h2v3H3zM6 0h2v3H6zM0 3h2v3H0zM9 3h2v3H9zM3 5h5v1H3zM2 6h7v4H2zM3 10h2v1H3zM6 10h2v1H6z"/></svg><svg class="paw" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h2v3H3zM6 0h2v3H6zM0 3h2v3H0zM9 3h2v3H9zM3 5h5v1H3zM2 6h7v4H2zM3 10h2v1H3zM6 10h2v1H6z"/></svg><svg class="paw" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h2v3H3zM6 0h2v3H6zM0 3h2v3H0zM9 3h2v3H9zM3 5h5v1H3zM2 6h7v4H2zM3 10h2v1H3zM6 10h2v1H6z"/></svg><svg class="paw" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h2v3H3zM6 0h2v3H6zM0 3h2v3H0zM9 3h2v3H9zM3 5h5v1H3zM2 6h7v4H2zM3 10h2v1H3zM6 10h2v1H6z"/></svg></div>
+<h1>This dog got lost</h1>
+<p id="p">There's no app at this address. Check the spelling and try again.</p>
+<nav><a id="g" class="first" hidden></a><a id="home" hidden>Homepage</a><a id="st" hidden>Status page</a></nav>
+</main>
+<script>
+(function(){
+  // Every app address, with the names it goes by. Add new apps here.
+  var APPS={home:"Homepage dashboard homepage",jellyfin:"Jellyfin jelly movies tv watch",seerr:"Seerr overseerr jellyseerr requests request",radarr:"Radarr",sonarr:"Sonarr",prowlarr:"Prowlarr indexers",qbit:"qBittorrent qbittorrent torrent downloads",cloud:"Nextcloud nextcloud files drive",dockge:"Dockge docker containers",wud:"WUD updates",npm:"Proxy|Manager nginx proxy",auth:"Sign-in authelia login signin",grafana:"Grafana graphs",status:"Uptime|Kuma uptime kuma up",ntfy:"ntfy alerts notify",homebridge:"Homebridge homekit",pihole:"Pi-hole pi dns",truenas:"TrueNAS nas"};
+  var $=function(i){return document.getElementById(i)},H=location.hostname.toLowerCase().split("."),sub=H[0],root=H.slice(1).join(".");
+  if(H.length<3)return;
+  function dist(a,b){var p=[],i,j,last,t;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){last=i-1;p[0]=i;for(j=1;j<=b.length;j++){t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,last+(a[i-1]===b[j-1]?0:1));last=t}}return p[b.length]}
+  var best=null,score=9;
+  Object.keys(APPS).forEach(function(k){[k].concat(APPS[k].toLowerCase().split(" ").slice(1)).forEach(function(w){var d=dist(sub,w);if(d<score&&d<=Math.max(1,Math.floor(w.length/3))){score=d;best=k}})});
+  $("p").innerHTML="There's no app at <code></code>";$("p").lastChild.textContent=location.hostname;
+  function to(id,s){$(id).href="https://"+s+"."+root;$(id).hidden=false}
+  if(best&&best!=="home"){$("g").textContent="Go to "+APPS[best].split(" ")[0].replace("|"," ");to("g",best);$("p").append(". Did you mean "+$("g").textContent.slice(6)+"?")}
+  else $("home").className="first";
+  to("home","home");if(best!=="status")to("st","status");
+})();
+</script></body></html>

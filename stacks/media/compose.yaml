@@ -20,6 +20,7 @@ services:
       - 'wud.tag.transform=^(\d+)\.(\d+)ubu\d+-ls(\d+)$ => $1.$2.$3' # compare 12.4ubu2604-ls64 as 12.4.64
     container_name: jellyfin
     environment:
+      - DOTNET_GCConserveMemory=7 # hand unused memory back sooner
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
@@ -40,6 +41,7 @@ services:
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     environment:
+      - DOTNET_GCConserveMemory=7 # hand unused memory back sooner
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
@@ -56,6 +58,7 @@ services:
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     environment:
+      - DOTNET_GCConserveMemory=7 # hand unused memory back sooner
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
@@ -73,6 +76,7 @@ services:
     labels:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     environment:
+      - DOTNET_GCConserveMemory=7 # hand unused memory back sooner
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
@@ -186,6 +190,7 @@ services:
       - wud.trigger.dockercompose.files.enabled=true # auto-update (see docs/07)
     user: ${PUID}:${PGID}
     environment:
+      - DOTNET_GCConserveMemory=7 # hand unused memory back sooner
       - TZ=${TZ}
     volumes:
       - ${APPDATA}/recyclarr:/config

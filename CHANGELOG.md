@@ -15,8 +15,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - **Dockge theme**, using the same color file.
 - **A "be right back" page** when an app is down or restarting, which opens the app once it's back, in
   [docs/09](docs/09-theming.md#a-be-right-back-page).
+- **A page for mistyped addresses** that guesses which app you meant, in
+  [docs/09](docs/09-theming.md#a-page-for-mistyped-addresses).
 
 ### Changed
+- **Lower memory use:** Jellyfin, the *arr apps, Grafana, Prometheus, Loki and Alloy hand memory back sooner, in
+  [docs/08](docs/08-troubleshooting.md#the-nas-is-low-on-memory).
 - New Homepage screenshots, including the phone view.
 - Raspberry Pi update alerts use clearer emoji.
 
